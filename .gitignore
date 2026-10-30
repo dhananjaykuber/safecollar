@@ -1,0 +1,29 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies & builds
+node_modules/
+vendor/
+dist/
+build/
+.next/
+.cache/
+coverage/
+
+# ----- WordPress (backend/wp-content) -----
+backend/wp-content/uploads/
+backend/wp-content/debug.log
+
+# Default themes (installed by WordPress)
+backend/wp-content/themes/twenty*/
+
