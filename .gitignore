@@ -31,3 +31,5 @@ backend/wp-content/themes/twenty*/
 # Composer-managed plugins (installed via backend/composer.json)
 backend/wp-content/plugins/wp-graphql/
 backend/wp-content/plugins/wp-graphql-jwt-authentication/
+backend/wp-content/plugins/advanced-custom-fields/
+backend/wp-content/plugins/wpgraphql-acf/
