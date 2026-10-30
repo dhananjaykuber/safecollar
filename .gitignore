@@ -27,3 +27,7 @@ backend/wp-content/debug.log
 # Default themes (installed by WordPress)
 backend/wp-content/themes/twenty*/
 
+
+# Composer-managed plugins (installed via backend/composer.json)
+backend/wp-content/plugins/wp-graphql/
+backend/wp-content/plugins/wp-graphql-jwt-authentication/
