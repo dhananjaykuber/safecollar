@@ -21,5 +21,9 @@ class Plugin {
 	 */
 	protected function __construct() {
 		PostTypes\Pet::instance();
+
+		Taxonomies\Status::instance();
+		Taxonomies\Breed::instance();
+		Taxonomies\Species::instance();
 	}
 }
