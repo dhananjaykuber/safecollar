@@ -17,9 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // 1. Load Composer autoloader
-$autoloader = __DIR__ . '/vendor/autoload.php';
-if ( file_exists( $autoloader ) ) {
-	require_once $autoloader;
+$safecollar_autoloader = __DIR__ . '/vendor/autoload.php';
+if ( file_exists( $safecollar_autoloader ) ) {
+	require_once $safecollar_autoloader;
 }
 
 // 2. Boot the plugin
