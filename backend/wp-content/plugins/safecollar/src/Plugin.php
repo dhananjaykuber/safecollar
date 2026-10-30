@@ -27,5 +27,9 @@ class Plugin {
 		Taxonomies\Species::instance();
 
 		Integrations\ACF::instance();
+
+		Users\Roles::instance();
+
+		GraphQL\PetMutations::instance();
 	}
 }
