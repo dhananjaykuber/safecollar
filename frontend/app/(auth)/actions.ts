@@ -1,14 +1,15 @@
-import 'server-only';
+'use server';
 
-import { RegisterInput, registerSchema } from '@/lib/validations/auth';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
 import { wpGraphQL } from '@/lib/graphql';
+import { registerSchema, type RegisterInput } from '@/lib/validations/auth';
 
 const REGISTER_USER = `
-  mutation RegisterUser($input: RegisterInput!) {
+  mutation RegisterUser($input: RegisterUserInput!) {
     registerUser(input: $input) {
       user {
-        id
-        email
         jwtAuthToken
         jwtRefreshToken
       }
@@ -16,45 +17,71 @@ const REGISTER_USER = `
   }
 `;
 
-type REGISTER_USER_RESPONSE = {
+type RegisterUserResponse = {
   registerUser: {
     user: {
-      id: string;
-      email: string;
-      jwtAuthToken: string;
-      jwtRefreshToken: string;
+      jwtAuthToken: string | null;
+      jwtRefreshToken: string | null;
     };
   };
 };
 
+export type RegisterState = {
+  errors?: { email?: string[]; password?: string[] };
+  message?: string;
+};
+
 /**
- * Registers a new user with the given input.
+ * Registers a new user, stores their auth tokens in cookies and redirects home.
+ * Returns field errors or a message when registration fails.
  *
- * @param input - The registration input containing email and password.
- * @returns The registered user with authentication tokens.
- * @throws Error if the input is invalid or authentication tokens are missing.
+ * @param _prevState The previous state of the registration form.
+ * @param input The input containing the email and password.
+ * @returns The new state of the registration form, including any errors or messages.
  */
-export async function registerUser(input: RegisterInput) {
-  const parsed = registerSchema.safeParse(input);
+export async function registerUser(
+  _prevState: RegisterState,
+  input: RegisterInput,
+): Promise<RegisterState> {
+  const parsed = registerSchema.safeParse({
+    email: input.email,
+    password: input.password,
+  });
 
   if (!parsed.success) {
-    throw new Error('Invalid input');
+    return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
   const { email, password } = parsed.data;
 
-  const data = await wpGraphQL<REGISTER_USER_RESPONSE>(REGISTER_USER, {
-    input: {
-      email,
-      password,
-    },
-  });
+  try {
+    const data = await wpGraphQL<RegisterUserResponse>(REGISTER_USER, {
+      input: { username: email, email, password },
+    });
 
-  const user = data.registerUser.user;
+    const { jwtAuthToken, jwtRefreshToken } = data.registerUser.user;
 
-  if (!user.jwtAuthToken || !user.jwtRefreshToken) {
-    throw new Error('Authentication tokens are missing');
+    if (!jwtAuthToken || !jwtRefreshToken) {
+      return { message: 'Account created, but login failed. Please log in.' };
+    }
+
+    const cookieStore = await cookies();
+    const options = {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax' as const,
+      path: '/',
+    };
+
+    cookieStore.set('authToken', jwtAuthToken, options);
+    cookieStore.set('refreshToken', jwtRefreshToken, options);
+  } catch {
+    return {
+      message:
+        'Could not create account. This email may already be registered.',
+    };
   }
 
-  return user;
+  // Outside try/catch: redirect() works by throwing.
+  redirect('/');
 }
