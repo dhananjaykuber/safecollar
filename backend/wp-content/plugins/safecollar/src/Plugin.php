@@ -29,6 +29,7 @@ class Plugin {
 		Integrations\ACF::instance();
 
 		Users\Roles::instance();
+		Users\AdminAccess::instance();
 
 		GraphQL\PetMutations::instance();
 		GraphQL\PetFields::instance();
