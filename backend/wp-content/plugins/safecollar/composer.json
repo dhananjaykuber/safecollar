@@ -1,0 +1,19 @@
+{
+    "name": "safecollar/core",
+    "description": "Core backend logic, CPTs, and GraphQL schema for SafeCollar",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "autoload": {
+        "psr-4": {
+            "Safecollar\\Core\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Dhananjay Kuber",
+            "email": "dnkuber2002@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {}
+}
