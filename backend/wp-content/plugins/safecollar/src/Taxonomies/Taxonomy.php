@@ -72,6 +72,8 @@ abstract class Taxonomy {
 					'show_in_graphql'     => true,
 					'graphql_single_name' => $single,
 					'graphql_plural_name' => $plural,
+					// Anyone who can edit pets can assign terms to them.
+					'capabilities'        => array( 'assign_terms' => 'edit_pets' ),
 				),
 				$this->get_args()
 			)

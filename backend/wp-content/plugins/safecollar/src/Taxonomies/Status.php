@@ -55,7 +55,7 @@ class Status extends Taxonomy {
 				'manage_terms' => 'do_not_allow',
 				'edit_terms'   => 'do_not_allow',
 				'delete_terms' => 'do_not_allow',
-				'assign_terms' => 'edit_posts',
+				'assign_terms' => 'edit_pets',
 			),
 		);
 	}

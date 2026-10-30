@@ -41,7 +41,10 @@ class Pet {
 				),
 				'public'              => true,
 				'menu_icon'           => 'dashicons-pets',
-				'supports'            => array( 'title', 'thumbnail', 'custom-fields' ),
+				'supports'            => array( 'title', 'author', 'thumbnail', 'custom-fields' ),
+				// Own capabilities (edit_pets, edit_others_pets, ...) so owners can manage only their pets.
+				'capability_type'     => array( 'pet', 'pets' ),
+				'map_meta_cap'        => true,
 				'has_archive'         => false,
 				'rewrite'             => array( 'slug' => 'pets' ),
 				'show_in_rest'        => true,
