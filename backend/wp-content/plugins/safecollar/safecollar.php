@@ -1,0 +1,23 @@
+<?php
+/**
+ * Plugin Name: Safe Collar
+ * Description: Core backend logic, CPTs, and GraphQL schema for SafeCollar.
+ * Version: 1.0.0
+ * Author: Dhananjay Kuber
+ * License: GPL-2.0-or-later
+ * Text Domain: safecollar
+ * Requires at least: 6.0
+ * Requires PHP: 8.0
+ *
+ * @package Safecollar
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+// 1. Load Composer autoloader
+$autoloader = __DIR__ . '/vendor/autoload.php';
+if ( file_exists( $autoloader ) ) {
+	require_once $autoloader;
+}
