@@ -1,10 +1,15 @@
 'use server';
 
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { clearAuthCookies, setAuthCookies } from '@/lib/session';
 import { wpGraphQL } from '@/lib/graphql';
-import { registerSchema, type RegisterInput } from '@/lib/validations/auth';
+import {
+  loginSchema,
+  registerSchema,
+  type LoginInput,
+  type RegisterInput,
+} from '@/lib/validations/auth';
 
 const REGISTER_USER = `
   mutation RegisterUser($input: RegisterUserInput!) {
@@ -26,10 +31,28 @@ type RegisterUserResponse = {
   };
 };
 
+const LOGIN_USER = `
+  mutation LoginUser($input: LoginInput!) {
+    login(input: $input) {
+      authToken
+      refreshToken
+    }
+  }
+`;
+
+type LoginUserResponse = {
+  login: {
+    authToken: string | null;
+    refreshToken: string | null;
+  };
+};
+
 export type RegisterState = {
   errors?: { email?: string[]; password?: string[] };
   message?: string;
 };
+
+export type LoginState = RegisterState;
 
 /**
  * Registers a new user, stores their auth tokens in cookies and redirects home.
@@ -65,16 +88,7 @@ export async function registerUser(
       return { message: 'Account created, but login failed. Please log in.' };
     }
 
-    const cookieStore = await cookies();
-    const options = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax' as const,
-      path: '/',
-    };
-
-    cookieStore.set('authToken', jwtAuthToken, options);
-    cookieStore.set('refreshToken', jwtRefreshToken, options);
+    await setAuthCookies(jwtAuthToken, jwtRefreshToken);
   } catch {
     return {
       message:
@@ -83,5 +97,56 @@ export async function registerUser(
   }
 
   // Outside try/catch: redirect() works by throwing.
+  redirect('/');
+}
+
+/**
+ * Logs a user in, stores their auth tokens in cookies and redirects home.
+ * Returns field errors or a message when login fails.
+ *
+ * @param _prevState The previous state of the login form.
+ * @param input The input containing the email and password.
+ * @returns The new state of the login form, including any errors or messages.
+ */
+export async function loginUser(
+  _prevState: LoginState,
+  input: LoginInput,
+): Promise<LoginState> {
+  const parsed = loginSchema.safeParse({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (!parsed.success) {
+    return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const { email, password } = parsed.data;
+
+  try {
+    // WordPress accepts the email as the username.
+    const data = await wpGraphQL<LoginUserResponse>(LOGIN_USER, {
+      input: { username: email, password },
+    });
+
+    const { authToken, refreshToken } = data.login;
+
+    if (!authToken || !refreshToken) {
+      return { message: 'Login failed. Please try again.' };
+    }
+
+    await setAuthCookies(authToken, refreshToken);
+  } catch {
+    return { message: 'Invalid email or password.' };
+  }
+
+  redirect('/');
+}
+
+/**
+ * Logs the user out by clearing the auth cookies.
+ */
+export async function logout() {
+  await clearAuthCookies();
   redirect('/');
 }
