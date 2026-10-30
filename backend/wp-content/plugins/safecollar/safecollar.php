@@ -21,3 +21,6 @@ $autoloader = __DIR__ . '/vendor/autoload.php';
 if ( file_exists( $autoloader ) ) {
 	require_once $autoloader;
 }
+
+// 2. Boot the plugin
+add_action( 'plugins_loaded', array( \Safecollar\Plugin::class, 'instance' ) );
