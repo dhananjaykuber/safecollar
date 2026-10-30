@@ -1,6 +1,10 @@
 import 'server-only';
 
+/** WordPress answered, but the query was rejected (e.g. wrong password). */
 export class GraphQLError extends Error {}
+
+/** WordPress couldn't be reached or sent a bad response. */
+export class GraphQLRequestError extends Error {}
 
 type GraphQLResponse<T> = {
   data?: T;
@@ -22,7 +26,8 @@ function endpoint(): string {
 
 /**
  * Executes a GraphQL query against the WordPress GraphQL endpoint.
- * Throws a GraphQLError if the request fails or the response contains errors.
+ * Throws a GraphQLRequestError if WordPress can't be reached or responds badly,
+ * and a GraphQLError if the response contains errors.
  *
  * @param query The GraphQL query string.
  * @param variables An optional object containing query variables.
@@ -52,11 +57,11 @@ export async function wpGraphQL<T>(
       cache: 'no-store',
     });
   } catch (error) {
-    throw new GraphQLError(`Could not reach GraphQL endpoint: ${error}`);
+    throw new GraphQLRequestError(`Could not reach GraphQL endpoint: ${error}`);
   }
 
   if (!response.ok) {
-    throw new GraphQLError(
+    throw new GraphQLRequestError(
       `GraphQL request failed with status ${response.status}`,
     );
   }
@@ -66,7 +71,7 @@ export async function wpGraphQL<T>(
   try {
     json = await response.json();
   } catch (error) {
-    throw new GraphQLError(`Failed to parse GraphQL response: ${error}`);
+    throw new GraphQLRequestError(`Failed to parse GraphQL response: ${error}`);
   }
 
   if (json.errors?.length) {
