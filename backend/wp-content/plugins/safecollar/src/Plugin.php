@@ -25,5 +25,7 @@ class Plugin {
 		Taxonomies\Status::instance();
 		Taxonomies\Breed::instance();
 		Taxonomies\Species::instance();
+
+		Integrations\ACF::instance();
 	}
 }
