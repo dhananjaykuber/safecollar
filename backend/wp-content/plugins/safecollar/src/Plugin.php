@@ -31,5 +31,6 @@ class Plugin {
 		Users\Roles::instance();
 
 		GraphQL\PetMutations::instance();
+		GraphQL\PetFields::instance();
 	}
 }
