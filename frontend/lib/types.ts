@@ -1,16 +1,29 @@
+type TermNodes = {
+  nodes: { name: string }[];
+};
+
 export type Pet = {
   id: string;
   title: string;
-  petStatus: string;
-  breed: string;
-  species: string;
+  slug: string;
+  petStatus: string | null;
+  breed: string | null;
+  species: string | null;
+  breeds: TermNodes;
+  allSpecies: TermNodes;
+  featuredImage: {
+    node: {
+      sourceUrl: string;
+      altText: string;
+    };
+  } | null;
   petDetails: {
-    medicalNotes: string;
-    distinctiveMarks: string;
-    missingSince: string;
-    lastSeenLocation: string;
-    reward: string;
-    emergencyContact: string;
-    secondaryContact: string;
+    medicalNotes: string | null;
+    distinctiveMarks: string | null;
+    missingSince: string | null;
+    lastSeenLocation: string | null;
+    reward: string | null;
+    emergencyContact: string | null;
+    secondaryContact: string | null;
   };
 };
