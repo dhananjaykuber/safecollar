@@ -5,20 +5,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginUser, type LoginState } from '@/app/(auth)/actions';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
+import { FormField } from '@/components/form/form-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 
 const initialState: LoginState = {};
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginUser, initialState);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LoginInput>({
+  const { control, handleSubmit } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -28,25 +23,23 @@ export function LoginForm() {
     startTransition(() => formAction(values));
   };
 
-  const emailError = errors.email?.message ?? state.errors?.email?.[0];
-  const passwordError =
-    errors.password?.message ?? state.errors?.password?.[0];
-
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='email'>Email</Label>
-        <Input id='email' type='email' {...register('email')} />
-        {emailError && <p className='text-sm text-destructive'>{emailError}</p>}
-      </div>
+      <FormField
+        control={control}
+        name='email'
+        label='Email'
+        type='email'
+        serverError={state.errors?.email?.[0]}
+      />
 
-      <div className='flex flex-col gap-2'>
-        <Label htmlFor='password'>Password</Label>
-        <Input id='password' type='password' {...register('password')} />
-        {passwordError && (
-          <p className='text-sm text-destructive'>{passwordError}</p>
-        )}
-      </div>
+      <FormField
+        control={control}
+        name='password'
+        label='Password'
+        type='password'
+        serverError={state.errors?.password?.[0]}
+      />
 
       {state.message && (
         <p className='text-sm text-destructive'>{state.message}</p>
