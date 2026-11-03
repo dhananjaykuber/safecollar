@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { wpGraphQL } from '@/lib/graphql';
-import { uploadMedia } from '@/lib/media';
+import { deleteMedia, uploadMedia } from '@/lib/media';
 import { getAuthToken } from '@/lib/session';
 import { petSchema, type PetInput } from '@/lib/validations/pet';
 
@@ -72,6 +72,8 @@ export async function createPet(
       { token },
     );
   } catch {
+    // Remove the unused photo. Best effort: a failed cleanup shouldn't hide the real error.
+    await deleteMedia(featuredImageId, token).catch(() => {});
     return { message: 'Could not add pet. Please try again.' };
   }
 

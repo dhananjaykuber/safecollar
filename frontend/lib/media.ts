@@ -39,3 +39,22 @@ export async function uploadMedia(file: File, token: string): Promise<number> {
 
   return media.id;
 }
+
+/**
+ * Permanently deletes a file from the WordPress media library.
+ * Users can only delete their own files that aren't attached to a pet.
+ *
+ * @param id The attachment's database ID.
+ * @param token The user's auth token.
+ */
+export async function deleteMedia(id: number, token: string): Promise<void> {
+  const response = await fetch(`${mediaEndpoint()}/${id}?force=true`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Media delete failed with status ${response.status}`);
+  }
+}
