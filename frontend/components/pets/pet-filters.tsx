@@ -1,15 +1,10 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { StatusFilter, type PetStatus } from '@/components/pets/status-filter';
+import { StatusFilter } from '@/components/pets/status-filter';
 import { TermFilter } from '@/components/pets/term-filter';
+import { filtersHref, type Filters } from '@/lib/pet-filters';
 import type { Term } from '@/lib/types';
-
-export type Filters = {
-  status: PetStatus;
-  species: string;
-  breed: string;
-};
 
 type PetFiltersProps = {
   filters: Filters;
@@ -18,25 +13,11 @@ type PetFiltersProps = {
   breeds: Term[];
 };
 
-/**
- * Builds the Lost & Found URL for a set of filters.
- * Missing is the default, so it's left out of the URL.
- */
-function filtersHref({ status, species, breed }: Filters): string {
-  const params = new URLSearchParams();
-
-  if (status !== 'missing') params.set('status', status);
-  if (species) params.set('species', species);
-  if (breed) params.set('breed', breed);
-
-  const query = params.toString();
-  return query ? `/lost-and-found?${query}` : '/lost-and-found';
-}
-
 /** Status, species and breed filters for Lost & Found, kept in the URL. */
 export function PetFilters({ filters, species, breeds }: PetFiltersProps) {
   const router = useRouter();
 
+  // Changing a filter goes back to page 1.
   const update = (changes: Partial<Filters>) => {
     router.push(filtersHref({ ...filters, ...changes }), { scroll: false });
   };

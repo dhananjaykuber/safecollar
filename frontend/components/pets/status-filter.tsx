@@ -2,13 +2,7 @@
 
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-
-export const STATUSES = [
-  { value: 'missing', label: 'Missing' },
-  { value: 'found', label: 'Found' },
-] as const;
-
-export type PetStatus = (typeof STATUSES)[number]['value'];
+import { STATUSES, type PetStatus } from '@/lib/pet-filters';
 
 type StatusFilterProps = {
   value: PetStatus;
