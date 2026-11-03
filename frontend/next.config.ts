@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Pet photos (up to 1 MB) plus the other fields exceed the default 1 MB limit.
+    serverActions: { bodySizeLimit: "2mb" },
+  },
   images: {
     remotePatterns: [new URL(`${wordpressOrigin}/wp-content/uploads/**`)],
     // Local WP site (*.local) resolves to 127.0.0.1, which Next blocks by default.
