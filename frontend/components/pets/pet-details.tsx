@@ -1,0 +1,76 @@
+import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
+import { PetContacts } from '@/components/pets/pet-contacts';
+import { PetMissingInfo } from '@/components/pets/pet-missing-info';
+import { PetPhoto } from '@/components/pets/pet-photo';
+import type { Pet } from '@/lib/types';
+
+/** Full pet profile: photo on the left, details on the right. */
+export function PetDetails({ pet }: { pet: Pet }) {
+  const isMissing = pet.petStatus === 'missing';
+  const species = pet.allSpecies.nodes[0]?.name;
+  const breed = pet.breeds.nodes[0]?.name;
+  const { distinctiveMarks, medicalNotes } = pet.petDetails;
+
+  return (
+    <div className='grid gap-8 md:grid-cols-2'>
+      <PetPhoto pet={pet} />
+
+      <div className='flex flex-col gap-6'>
+        <div className='flex flex-col gap-1'>
+          <div className='flex items-center justify-between gap-2'>
+            <h1 className='text-3xl font-semibold'>{pet.title}</h1>
+            {pet.petStatus && (
+              <Badge variant={isMissing ? 'destructive' : 'secondary'}>
+                {isMissing ? 'Missing' : 'Found'}
+              </Badge>
+            )}
+          </div>
+          {(species || breed) && (
+            <p className='text-muted-foreground'>
+              {[species, breed].filter(Boolean).join(' · ')}
+            </p>
+          )}
+        </div>
+
+        {isMissing && <PetMissingInfo details={pet.petDetails} />}
+
+        {distinctiveMarks && (
+          <Detail title='Distinctive marks'>{distinctiveMarks}</Detail>
+        )}
+
+        {/* Private details are only shown while the pet is missing. */}
+        {isMissing && medicalNotes && (
+          <Detail title='Medical notes'>{medicalNotes}</Detail>
+        )}
+
+        {isMissing && <PetContacts details={pet.petDetails} />}
+      </div>
+    </div>
+  );
+}
+
+/** Placeholder shown while the pet details load. */
+export function PetDetailsSkeleton() {
+  return (
+    <div className='grid gap-8 md:grid-cols-2'>
+      <Skeleton className='aspect-square rounded-xl' />
+      <div className='flex flex-col gap-3'>
+        <Skeleton className='h-9 w-1/2' />
+        <Skeleton className='h-5 w-1/3' />
+        <Skeleton className='h-24 w-full' />
+      </div>
+    </div>
+  );
+}
+
+function Detail({ title, children }: { title: string; children: string }) {
+  return (
+    <div className='flex flex-col gap-1'>
+      <h2 className='font-medium'>{title}</h2>
+      <p className='whitespace-pre-line text-sm text-muted-foreground'>
+        {children}
+      </p>
+    </div>
+  );
+}
