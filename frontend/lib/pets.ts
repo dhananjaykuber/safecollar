@@ -49,5 +49,6 @@ export const getPets = async () => {
 
   const data = await wpGraphQL<{ pets: { nodes: Pet[] } }>(PETS_QUERY);
 
-  return data.pets.nodes;
+  // Pets without a status are safe at home, so they're not listed.
+  return data.pets.nodes.filter((pet) => pet.petStatus);
 };
