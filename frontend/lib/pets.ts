@@ -2,41 +2,49 @@ import { cacheLife } from 'next/cache';
 import { wpGraphQL } from '@/lib/graphql';
 import type { Pet, Term } from './types';
 
+// Fields shared by the list and single pet queries.
+const PET_FIELDS = `
+  fragment PetFields on Pet {
+    id
+    title
+    slug
+    petStatus
+    breed
+    species
+    breeds {
+      nodes {
+        name
+      }
+    }
+    allSpecies {
+      nodes {
+        name
+      }
+    }
+    featuredImage {
+      node {
+        sourceUrl
+        altText
+      }
+    }
+    petDetails {
+      medicalNotes
+      distinctiveMarks
+      missingSince
+      lastSeenLocation
+      reward
+      emergencyContact
+      secondaryContact
+    }
+  }
+`;
+
 const PETS_QUERY = `
+  ${PET_FIELDS}
   query Pets {
     pets(first: 100) {
       nodes {
-        id
-        title
-        slug
-        petStatus
-        breed
-        species
-        breeds {
-          nodes {
-            name
-          }
-        }
-        allSpecies {
-          nodes {
-            name
-          }
-        }
-        featuredImage {
-          node {
-            sourceUrl
-            altText
-          }
-        }
-        petDetails {
-          medicalNotes
-          distinctiveMarks
-          missingSince
-          lastSeenLocation
-          reward
-          emergencyContact
-          secondaryContact
-        }
+        ...PetFields
       }
     }
   }
@@ -51,6 +59,27 @@ export const getPets = async () => {
 
   // Pets without a status are safe at home, so they're not listed.
   return data.pets.nodes.filter((pet) => pet.petStatus);
+};
+
+const PET_QUERY = `
+  ${PET_FIELDS}
+  query Pet($slug: ID!) {
+    pet(id: $slug, idType: SLUG) {
+      ...PetFields
+    }
+  }
+`;
+
+/**
+ * A single pet by slug, or null when there's none.
+ */
+export const getPetBySlug = async (slug: string) => {
+  'use cache';
+  cacheLife('minutes');
+
+  const data = await wpGraphQL<{ pet: Pet | null }>(PET_QUERY, { slug });
+
+  return data.pet;
 };
 
 const PET_TERMS_QUERY = `
