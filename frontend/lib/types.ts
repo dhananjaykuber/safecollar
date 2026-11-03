@@ -1,3 +1,8 @@
+export type Term = {
+  name: string;
+  slug: string;
+};
+
 type TermNodes = {
   nodes: { name: string }[];
 };

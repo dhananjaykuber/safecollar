@@ -1,6 +1,6 @@
 import { cacheLife } from 'next/cache';
 import { wpGraphQL } from '@/lib/graphql';
-import type { Pet } from './types';
+import type { Pet, Term } from './types';
 
 const PETS_QUERY = `
   query Pets {
@@ -51,4 +51,36 @@ export const getPets = async () => {
 
   // Pets without a status are safe at home, so they're not listed.
   return data.pets.nodes.filter((pet) => pet.petStatus);
+};
+
+const PET_TERMS_QUERY = `
+  query PetTerms {
+    allSpecies(first: 100) {
+      nodes {
+        name
+        slug
+      }
+    }
+    breeds(first: 100) {
+      nodes {
+        name
+        slug
+      }
+    }
+  }
+`;
+
+type PetTermsResponse = {
+  allSpecies: { nodes: Term[] };
+  breeds: { nodes: Term[] };
+};
+
+export const getPetTerms = async () => {
+  'use cache';
+  // Terms are added in WP admin and rarely change.
+  cacheLife('hours');
+
+  const data = await wpGraphQL<PetTermsResponse>(PET_TERMS_QUERY);
+
+  return { species: data.allSpecies.nodes, breeds: data.breeds.nodes };
 };
