@@ -89,6 +89,24 @@ export const getPets = async (query: PetQuery = {}) => {
   return { pets: data.pets.nodes, total: data.pets.pageInfo.total ?? 0 };
 };
 
+/**
+ * One page of the user's own pets, all statuses, plus their total count.
+ * Not cached: the dashboard is private and should show new pets straight away.
+ *
+ * @param token The user's auth token.
+ * @param userId The user's database ID.
+ * @param page Page number, starting at 1.
+ */
+export const getOwnPets = async (token: string, userId: number, page = 1) => {
+  const data = await wpGraphQL<PetsResponse>(
+    PETS_QUERY,
+    { first: PETS_PER_PAGE, where: { author: userId, page } },
+    { token },
+  );
+
+  return { pets: data.pets.nodes, total: data.pets.pageInfo.total ?? 0 };
+};
+
 const PET_QUERY = `
   ${PET_FIELDS}
   query Pet($slug: ID!) {
