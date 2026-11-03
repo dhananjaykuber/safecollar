@@ -7,12 +7,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@/components/ui/pagination';
-import { filtersHref, type Filters } from '@/lib/pet-filters';
 
 type PetPaginationProps = {
-  filters: Filters;
   page: number;
   totalPages: number;
+  /** Builds the URL for a page, keeping any filters. */
+  pageHref: (page: number) => string;
 };
 
 /**
@@ -33,11 +33,11 @@ function pageRange(page: number, totalPages: number): (number | null)[] {
   return pages;
 }
 
-/** Page links for Lost & Found that keep the current filters. */
+/** Previous, page number and next links. Hidden when there's one page. */
 export function PetPagination({
-  filters,
   page,
   totalPages,
+  pageHref,
 }: PetPaginationProps) {
   if (totalPages <= 1) {
     return null;
@@ -48,7 +48,7 @@ export function PetPagination({
       <PaginationContent>
         {page > 1 && (
           <PaginationItem>
-            <PaginationPrevious href={filtersHref(filters, page - 1)} />
+            <PaginationPrevious href={pageHref(page - 1)} />
           </PaginationItem>
         )}
 
@@ -57,10 +57,7 @@ export function PetPagination({
             {p === null ? (
               <PaginationEllipsis />
             ) : (
-              <PaginationLink
-                href={filtersHref(filters, p)}
-                isActive={p === page}
-              >
+              <PaginationLink href={pageHref(p)} isActive={p === page}>
                 {p}
               </PaginationLink>
             )}
@@ -69,7 +66,7 @@ export function PetPagination({
 
         {page < totalPages && (
           <PaginationItem>
-            <PaginationNext href={filtersHref(filters, page + 1)} />
+            <PaginationNext href={pageHref(page + 1)} />
           </PaginationItem>
         )}
       </PaginationContent>

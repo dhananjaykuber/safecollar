@@ -1,4 +1,5 @@
 import { cacheLife } from 'next/cache';
+import { PETS_PER_PAGE } from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
 import type { Pet, Term } from './types';
 
@@ -38,8 +39,6 @@ const PET_FIELDS = `
     }
   }
 `;
-
-export const PETS_PER_PAGE = 12;
 
 const PETS_QUERY = `
   ${PET_FIELDS}

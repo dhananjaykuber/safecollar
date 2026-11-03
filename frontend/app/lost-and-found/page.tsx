@@ -4,8 +4,9 @@ import { PetCard } from '@/components/pets/pet-card';
 import { PetFilters } from '@/components/pets/pet-filters';
 import { PetPagination } from '@/components/pets/pet-pagination';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Filters, PetStatus } from '@/lib/pet-filters';
-import { PETS_PER_PAGE, getPetTerms, getPets } from '@/lib/pets';
+import { filtersHref, type Filters, type PetStatus } from '@/lib/pet-filters';
+import { PETS_PER_PAGE } from '@/lib/constants';
+import { getPetTerms, getPets } from '@/lib/pets';
 
 export const metadata: Metadata = {
   title: 'Lost & Found | SafeCollar',
@@ -92,7 +93,11 @@ async function PetResults({
         </div>
       )}
 
-      <PetPagination filters={filters} page={page} totalPages={totalPages} />
+      <PetPagination
+        page={page}
+        totalPages={totalPages}
+        pageHref={(p) => filtersHref(filters, p)}
+      />
     </>
   );
 }
