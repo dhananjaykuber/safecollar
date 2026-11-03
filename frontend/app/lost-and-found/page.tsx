@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PetCard } from '@/components/pets/pet-card';
-import { PetFilters, type Filters } from '@/components/pets/pet-filters';
-import type { PetStatus } from '@/components/pets/status-filter';
+import { PetFilters } from '@/components/pets/pet-filters';
+import { PetPagination } from '@/components/pets/pet-pagination';
 import { Skeleton } from '@/components/ui/skeleton';
-import { getPetTerms, getPets } from '@/lib/pets';
+import type { Filters, PetStatus } from '@/lib/pet-filters';
+import { PETS_PER_PAGE, getPetTerms, getPets } from '@/lib/pets';
 
 export const metadata: Metadata = {
   title: 'Lost & Found | SafeCollar',
@@ -54,29 +55,28 @@ async function PetResults({
     breed: first(params.breed),
   };
 
-  const [allPets, terms] = await Promise.all([getPets(), getPetTerms()]);
+  const page = Math.max(1, Number.parseInt(first(params.page), 10) || 1);
 
-  const pets = allPets.filter(
-    (pet) =>
-      pet.petStatus === filters.status &&
-      (!filters.species || pet.species === filters.species) &&
-      (!filters.breed || pet.breed === filters.breed),
-  );
+  const [{ pets, total }, terms] = await Promise.all([
+    getPets({
+      petStatus: filters.status,
+      species: filters.species,
+      breed: filters.breed,
+      page,
+    }),
+    getPetTerms(),
+  ]);
 
-  // Breeds aren't linked to species in WordPress, so offer only the breeds
-  // that pets of the selected species have.
-  const breedSlugs = new Set(
-    allPets
-      .filter((pet) => !filters.species || pet.species === filters.species)
-      .map((pet) => pet.breed),
-  );
-  const breeds = terms.breeds.filter((breed) => breedSlugs.has(breed.slug));
-
+  const totalPages = Math.ceil(total / PETS_PER_PAGE);
   const isFiltered = !!(filters.species || filters.breed);
 
   return (
     <>
-      <PetFilters filters={filters} species={terms.species} breeds={breeds} />
+      <PetFilters
+        filters={filters}
+        species={terms.species}
+        breeds={terms.breeds}
+      />
 
       {pets.length === 0 ? (
         <p className='py-12 text-center text-muted-foreground'>
@@ -91,6 +91,8 @@ async function PetResults({
           ))}
         </div>
       )}
+
+      <PetPagination filters={filters} page={page} totalPages={totalPages} />
     </>
   );
 }

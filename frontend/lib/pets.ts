@@ -39,10 +39,15 @@ const PET_FIELDS = `
   }
 `;
 
+export const PETS_PER_PAGE = 12;
+
 const PETS_QUERY = `
   ${PET_FIELDS}
-  query Pets {
-    pets(first: 100) {
+  query Pets($first: Int!, $where: RootQueryToPetConnectionWhereArgs) {
+    pets(first: $first, where: $where) {
+      pageInfo {
+        total
+      }
       nodes {
         ...PetFields
       }
@@ -50,15 +55,39 @@ const PETS_QUERY = `
   }
 `;
 
-export const getPets = async () => {
+export type PetQuery = {
+  petStatus?: string;
+  species?: string;
+  breed?: string;
+  /** Page number, starting at 1. */
+  page?: number;
+};
+
+type PetsResponse = {
+  pets: { pageInfo: { total: number | null }; nodes: Pet[] };
+};
+
+/**
+ * One page of pets matching the filters, plus the total match count.
+ * Filtering and paging happen in WordPress (see PetQueries.php).
+ */
+export const getPets = async (query: PetQuery = {}) => {
   'use cache';
   // Public list: cache it, but let new reports show up within minutes.
   cacheLife('minutes');
 
-  const data = await wpGraphQL<{ pets: { nodes: Pet[] } }>(PETS_QUERY);
+  const { page = 1, ...filters } = query;
 
-  // Pets without a status are safe at home, so they're not listed.
-  return data.pets.nodes.filter((pet) => pet.petStatus);
+  const data = await wpGraphQL<PetsResponse>(PETS_QUERY, {
+    first: PETS_PER_PAGE,
+    // Empty filters are left out, so they don't filter by "".
+    where: {
+      ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)),
+      page,
+    },
+  });
+
+  return { pets: data.pets.nodes, total: data.pets.pageInfo.total ?? 0 };
 };
 
 const PET_QUERY = `
