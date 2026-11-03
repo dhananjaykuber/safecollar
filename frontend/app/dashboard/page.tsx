@@ -1,7 +1,4 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { getCurrentUser } from '@/lib/session';
 
 export const metadata: Metadata = {
   title: 'Dashboard | SafeCollar',
@@ -9,27 +6,12 @@ export const metadata: Metadata = {
 
 export default function DashboardPage() {
   return (
-    <main className='mx-auto flex w-full max-w-6xl flex-col gap-6 p-6'>
-      <h1 className='text-3xl font-semibold'>Dashboard</h1>
+    <div className='flex flex-col gap-6 p-6'>
+      <h1 className='text-3xl font-semibold'>All pets</h1>
 
-      {/* Reads cookies, so it renders at request time. */}
-      <Suspense fallback={<p className='text-muted-foreground'>Loading…</p>}>
-        <Welcome />
-      </Suspense>
-    </main>
-  );
-}
-
-async function Welcome() {
-  const user = await getCurrentUser();
-
-  if (!user) {
-    redirect('/login');
-  }
-
-  return (
-    <p className='text-muted-foreground'>
-      Logged in as {user.email}. Your pets will show up here.
-    </p>
+      <div className='flex min-h-64 items-center justify-center rounded-xl border border-dashed text-muted-foreground'>
+        Your pets will show up here.
+      </div>
+    </div>
   );
 }
