@@ -50,6 +50,11 @@ class Status extends Taxonomy {
 	protected function get_args(): array {
 		return array(
 			'rewrite'      => array( 'slug' => 'pet-status' ),
+			// New pets are safe with their owner until reported missing.
+			'default_term' => array(
+				'name' => __( 'Found', 'safecollar' ),
+				'slug' => self::FOUND,
+			),
 			// Terms are fixed: nobody can add, edit or delete them, only assign.
 			'capabilities' => array(
 				'manage_terms' => 'do_not_allow',
