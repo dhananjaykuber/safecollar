@@ -11,7 +11,7 @@ use Safecollar\PostTypes\Pet;
 use Safecollar\Traits\Singleton;
 
 /**
- * Adds a `petDetails` input to createPet / updatePet and saves it to ACF.
+ * Adds `petDetails` and `featuredImageId` inputs to createPet / updatePet.
  *
  * WPGraphQL for ACF only exposes fields for reading, so writes are handled here.
  */
@@ -38,10 +38,11 @@ class PetMutations {
 	protected function __construct() {
 		add_action( 'graphql_register_types', array( $this, 'register_types' ) );
 		add_action( 'graphql_post_object_mutation_update_additional_data', array( $this, 'save_pet_details' ), 10, 3 );
+		add_action( 'graphql_post_object_mutation_update_additional_data', array( $this, 'save_featured_image' ), 10, 3 );
 	}
 
 	/**
-	 * Register `PetDetailsInput` and add it to createPet / updatePet.
+	 * Register `PetDetailsInput` and add the inputs to createPet / updatePet.
 	 */
 	public function register_types(): void {
 		register_graphql_input_type(
@@ -54,6 +55,14 @@ class PetMutations {
 
 		foreach ( array( 'CreatePetInput', 'UpdatePetInput' ) as $input_type ) {
 			register_graphql_field( $input_type, 'petDetails', array( 'type' => 'PetDetailsInput' ) );
+			register_graphql_field(
+				$input_type,
+				'featuredImageId',
+				array(
+					'type'        => 'Int',
+					'description' => __( 'Database ID of an image uploaded by the current user.', 'safecollar' ),
+				)
+			);
 		}
 	}
 
@@ -73,6 +82,34 @@ class PetMutations {
 			if ( isset( self::FIELDS[ $name ] ) ) {
 				update_field( self::FIELDS[ $name ], $this->sanitize( $name, (string) $value ), $post_id );
 			}
+		}
+	}
+
+	/**
+	 * Set the pet's featured image from `featuredImageId`.
+	 *
+	 * Only images the current user uploaded are accepted, so nobody can attach
+	 * someone else's photo. Admins can use any image.
+	 *
+	 * @param int           $post_id          Post ID.
+	 * @param array         $input            Mutation input.
+	 * @param \WP_Post_Type $post_type_object Post type being mutated.
+	 */
+	public function save_featured_image( $post_id, $input, $post_type_object ): void {
+		if ( Pet::SLUG !== $post_type_object->name || empty( $input['featuredImageId'] ) ) {
+			return;
+		}
+
+		$image_id = (int) $input['featuredImageId'];
+
+		if ( ! wp_attachment_is_image( $image_id ) ) {
+			return;
+		}
+
+		$is_own_image = (int) get_post_field( 'post_author', $image_id ) === get_current_user_id();
+
+		if ( $is_own_image || current_user_can( 'edit_others_pets' ) ) {
+			set_post_thumbnail( $post_id, $image_id );
 		}
 	}
 
