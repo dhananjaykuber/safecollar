@@ -108,8 +108,20 @@ class PetMutations {
 
 		$is_own_image = (int) get_post_field( 'post_author', $image_id ) === get_current_user_id();
 
-		if ( $is_own_image || current_user_can( 'edit_others_pets' ) ) {
-			set_post_thumbnail( $post_id, $image_id );
+		if ( ! $is_own_image && ! current_user_can( 'edit_others_pets' ) ) {
+			return;
+		}
+
+		set_post_thumbnail( $post_id, $image_id );
+
+		// Attach the image to the pet, so it no longer counts as unused (see MediaAccess).
+		if ( ! wp_get_post_parent_id( $image_id ) ) {
+			wp_update_post(
+				array(
+					'ID'          => $image_id,
+					'post_parent' => $post_id,
+				)
+			);
 		}
 	}
 
