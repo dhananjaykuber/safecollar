@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { wpGraphQL } from '@/lib/graphql';
+import { uploadMedia } from '@/lib/media';
 import { getAuthToken } from '@/lib/session';
 import { petSchema, type PetInput } from '@/lib/validations/pet';
 
@@ -45,7 +46,15 @@ export async function createPet(
     redirect('/login');
   }
 
-  const { name, species, breed, ...petDetails } = parsed.data;
+  const { name, species, breed, photo, ...petDetails } = parsed.data;
+
+  let featuredImageId: number;
+
+  try {
+    featuredImageId = await uploadMedia(photo, token);
+  } catch {
+    return { message: 'Could not upload photo. Please try again.' };
+  }
 
   try {
     await wpGraphQL(
@@ -56,6 +65,7 @@ export async function createPet(
           status: 'PUBLISH',
           allSpecies: { nodes: [{ slug: species }] },
           ...(breed && { breeds: { nodes: [{ slug: breed }] } }),
+          featuredImageId,
           petDetails,
         },
       },

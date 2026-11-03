@@ -7,6 +7,7 @@ import { createPet, type PetState } from '@/app/dashboard/pets/actions';
 import { petSchema, type PetInput } from '@/lib/validations/pet';
 import type { Term } from '@/lib/types';
 import { FormField } from '@/components/form/form-field';
+import { ImageInput } from '@/components/form/image-input';
 import { TermSelect } from '@/components/form/term-select';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -27,6 +28,7 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
       name: '',
       species: '',
       breed: '',
+      photo: undefined,
       distinctiveMarks: '',
       medicalNotes: '',
       emergencyContact: '',
@@ -67,6 +69,15 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
           {(field) => <TermSelect field={field} terms={breeds} placeholder='Select breed' />}
         </FormField>
       </div>
+
+      <FormField
+        control={control}
+        name='photo'
+        label='Photo'
+        serverError={state.errors?.photo?.[0]}
+      >
+        {(field) => <ImageInput field={field} />}
+      </FormField>
 
       <FormField
         control={control}
