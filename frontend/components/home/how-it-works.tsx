@@ -1,4 +1,10 @@
-import { BellRing, ClipboardList, HeartHandshake } from 'lucide-react';
+import {
+  BellRing,
+  ClipboardList,
+  HeartHandshake,
+  Sparkles,
+} from 'lucide-react';
+import { SectionHeading } from '@/components/home/section-heading';
 
 const STEPS = [
   {
@@ -21,20 +27,30 @@ const STEPS = [
 /** Three steps explaining how SafeCollar works. */
 export function HowItWorks() {
   return (
-    <section className='flex flex-col gap-6'>
-      <h2 className='text-2xl font-semibold'>How it works</h2>
-      <ol className='grid gap-6 sm:grid-cols-3'>
+    <section className='flex flex-col gap-8'>
+      <SectionHeading icon={Sparkles} label='Simple' title='How it works' />
+
+      <ol className='relative grid gap-6 sm:grid-cols-3'>
+        {/* Dashed line joining the steps on wide screens. */}
+        <div
+          aria-hidden
+          className='absolute top-10 right-[16%] left-[16%] hidden border-t-2 border-dashed border-primary/30 sm:block'
+        />
+
         {STEPS.map(({ icon: Icon, title, text }, i) => (
-          <li key={title} className='flex flex-col gap-3 rounded-xl border p-6'>
-            <div className='flex items-center gap-3'>
-              <div className='flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary'>
-                <Icon className='size-5' />
+          <li
+            key={title}
+            className='relative flex flex-col items-center gap-3 rounded-3xl border bg-card p-6 text-center'
+          >
+            <div className='relative'>
+              <div className='flex size-14 items-center justify-center rounded-full bg-accent text-primary'>
+                <Icon className='size-6' />
               </div>
-              <span className='text-sm text-muted-foreground'>
-                Step {i + 1}
+              <span className='absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground'>
+                {i + 1}
               </span>
             </div>
-            <h3 className='font-semibold'>{title}</h3>
+            <h3 className='text-lg font-semibold'>{title}</h3>
             <p className='text-sm text-muted-foreground'>{text}</p>
           </li>
         ))}

@@ -6,7 +6,7 @@ import { RegisterCta } from '@/components/home/register-cta';
 
 export default function Home() {
   return (
-    <main className='mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 pb-16'>
+    <main className='mx-auto flex w-full max-w-6xl flex-col gap-20 px-6 py-8 pb-20'>
       <Hero />
       <RecentMissing />
       <HowItWorks />
