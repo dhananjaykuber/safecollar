@@ -2,8 +2,17 @@ import { Phone } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import type { Pet } from '@/lib/types';
 
-/** Call buttons for the owner's emergency and secondary contacts. */
-export function PetContacts({ details }: { details: Pet['petDetails'] }) {
+type PetContactsProps = {
+  details: Pet['petDetails'];
+  /** Label of the main button, e.g. "Call finder" for a found stray. */
+  callLabel?: string;
+};
+
+/** Call buttons for the emergency and secondary contacts. */
+export function PetContacts({
+  details,
+  callLabel = 'Call owner',
+}: PetContactsProps) {
   const { emergencyContact, secondaryContact } = details;
 
   if (!emergencyContact && !secondaryContact) {
@@ -15,7 +24,7 @@ export function PetContacts({ details }: { details: Pet['petDetails'] }) {
       {emergencyContact && (
         <a href={`tel:${emergencyContact}`} className={buttonVariants()}>
           <Phone />
-          Call owner
+          {callLabel}
         </a>
       )}
       {secondaryContact && (

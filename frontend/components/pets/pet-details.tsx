@@ -4,6 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { PetContacts } from '@/components/pets/pet-contacts';
 import { PetMissingInfo } from '@/components/pets/pet-missing-info';
 import { PetPhoto } from '@/components/pets/pet-photo';
+import { statusBadge } from '@/lib/pet-status';
 import type { Pet } from '@/lib/types';
 
 type PetDetailsProps = {
@@ -15,8 +16,11 @@ type PetDetailsProps = {
 /** Full pet profile: photo on the left, details on the right. */
 export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
   const isMissing = pet.petStatus === 'missing';
-  // Contacts show for missing pets, or for a finder who scanned the QR code.
-  const showContacts = isMissing || fromQr;
+  const isFound = pet.petStatus === 'found';
+  const badge = statusBadge(pet.petStatus);
+  // Contacts show for missing pets, found strays (the finder's contact), or
+  // for someone who scanned a safe pet's QR code.
+  const showContacts = isMissing || isFound || fromQr;
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;
   const { distinctiveMarks, medicalNotes } = pet.petDetails;
@@ -29,11 +33,7 @@ export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
         <div className='flex flex-col gap-1'>
           <div className='flex items-center justify-between gap-2'>
             <h1 className='text-3xl font-semibold'>{pet.title}</h1>
-            {pet.petStatus && (
-              <Badge variant={isMissing ? 'destructive' : 'secondary'}>
-                {isMissing ? 'Missing' : 'Found'}
-              </Badge>
-            )}
+            {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
           </div>
           {(species || breed) && (
             <p className='text-muted-foreground'>
@@ -42,7 +42,9 @@ export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
           )}
         </div>
 
-        {isMissing && <PetMissingInfo details={pet.petDetails} />}
+        {(isMissing || isFound) && (
+          <PetMissingInfo details={pet.petDetails} found={isFound} />
+        )}
 
         {distinctiveMarks && (
           <Detail title='Distinctive marks'>{distinctiveMarks}</Detail>
@@ -57,7 +59,15 @@ export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
           <div className='flex flex-col gap-4 rounded-xl border bg-accent/50 p-4'>
             <div className='flex gap-3'>
               <HeartHandshake className='mt-0.5 size-5 shrink-0 text-primary-strong' />
-              {isMissing ? (
+              {isFound ? (
+                <div className='flex flex-col gap-1'>
+                  <p className='font-medium'>Is this your pet?</p>
+                  <p className='text-sm text-muted-foreground'>
+                    Someone found this pet and is looking after it. If it&apos;s
+                    yours, call the finder to arrange picking it up.
+                  </p>
+                </div>
+              ) : isMissing ? (
                 <div className='flex flex-col gap-1'>
                   <p className='font-medium'>Help {pet.title} get home</p>
                   <p className='text-sm text-muted-foreground'>
@@ -76,7 +86,10 @@ export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
                 </div>
               )}
             </div>
-            <PetContacts details={pet.petDetails} />
+            <PetContacts
+              details={pet.petDetails}
+              callLabel={isFound ? 'Call finder' : 'Call owner'}
+            />
           </div>
         )}
       </div>

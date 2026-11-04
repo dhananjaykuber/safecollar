@@ -4,10 +4,13 @@ import { Clock, MapPin, PawPrint, Wallet } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDate } from '@/lib/helpers';
+import { statusBadge } from '@/lib/pet-status';
 import type { Pet } from '@/lib/types';
 
 export function PetCard({ pet }: { pet: Pet }) {
   const isMissing = pet.petStatus === 'missing';
+  const isFound = pet.petStatus === 'found';
+  const badge = statusBadge(pet.petStatus);
   const image = pet.featuredImage?.node;
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;
@@ -35,11 +38,7 @@ export function PetCard({ pet }: { pet: Pet }) {
         <CardHeader>
           <div className='flex items-center justify-between gap-2'>
             <CardTitle className='text-lg'>{pet.title}</CardTitle>
-            {pet.petStatus && (
-              <Badge variant={isMissing ? 'destructive' : 'secondary'}>
-                {isMissing ? 'Missing' : 'Found'}
-              </Badge>
-            )}
+            {badge && <Badge variant={badge.variant}>{badge.label}</Badge>}
           </div>
           {(species || breed) && (
             <p className='text-sm text-muted-foreground'>
@@ -48,7 +47,8 @@ export function PetCard({ pet }: { pet: Pet }) {
           )}
         </CardHeader>
 
-        {isMissing && (
+        {/* Missing: last seen. Found strays: where and when they were found. */}
+        {(isMissing || isFound) && (
           <CardContent className='flex flex-col gap-2 text-sm'>
             {lastSeenLocation && (
               <p className='flex items-center gap-2'>
@@ -59,10 +59,11 @@ export function PetCard({ pet }: { pet: Pet }) {
             {missingSince && (
               <p className='flex items-center gap-2'>
                 <Clock className='size-4 shrink-0 text-muted-foreground' />
-                Missing since {formatDate(missingSince)}
+                {isFound ? 'Found on' : 'Missing since'}{' '}
+                {formatDate(missingSince)}
               </p>
             )}
-            {reward && (
+            {isMissing && reward && (
               <p className='flex items-center gap-2 font-medium'>
                 <Wallet className='size-4 shrink-0 text-muted-foreground' />
                 Reward {reward}
