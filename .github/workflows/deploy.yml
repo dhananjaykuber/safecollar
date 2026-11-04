@@ -29,13 +29,16 @@ jobs:
         uses: dorny/paths-filter@v4
         with:
           filters: |
+            # The workflow itself is in both, so a change to how we deploy redeploys everything.
             backend:
+              - ".github/workflows/deploy.yml"
               - "backend/composer.json"
               - "backend/composer.lock"
               - "backend/wp-content/plugins/**"
               - "backend/docker-compose.yml"
               - "backend/docker/**"
             frontend:
+              - ".github/workflows/deploy.yml"
               - "frontend/**"
 
   # Runs first so the frontend build sees any GraphQL schema changes from the same push.
@@ -71,6 +74,11 @@ jobs:
       # into wp-content/plugins next to the safecollar plugin, ready to sync.
       - name: Install plugins
         run: composer install --no-dev --no-interaction --prefer-dist
+
+      # Our plugin loads its classes through Composer's autoloader, and vendor/ isn't in git.
+      # --no-dev builds just the autoloader, without the coding standards tools.
+      - name: Build the safecollar plugin autoloader
+        run: composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader --working-dir=wp-content/plugins/safecollar
 
       - name: Sync plugins and server config
         env:
