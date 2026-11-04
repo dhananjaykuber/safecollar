@@ -9,6 +9,8 @@ export type Filters = {
   status: PetStatus;
   species: string;
   breed: string;
+  /** Search text, matched against pet names. */
+  q: string;
 };
 
 /**
@@ -16,11 +18,12 @@ export type Filters = {
  * Defaults (missing, page 1) are left out of the URL.
  */
 export function filtersHref(
-  { status, species, breed }: Filters,
+  { status, species, breed, q }: Filters,
   page = 1,
 ): string {
   const params = new URLSearchParams();
 
+  if (q) params.set('q', q);
   if (status !== 'missing') params.set('status', status);
   if (species) params.set('species', species);
   if (breed) params.set('breed', breed);

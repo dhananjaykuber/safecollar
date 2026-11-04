@@ -54,6 +54,7 @@ async function PetResults({
     status: first(params.status) === 'found' ? 'found' : 'missing',
     species: first(params.species),
     breed: first(params.breed),
+    q: first(params.q).trim(),
   };
 
   const page = Math.max(1, Number.parseInt(first(params.page), 10) || 1);
@@ -63,13 +64,14 @@ async function PetResults({
       petStatus: filters.status,
       species: filters.species,
       breed: filters.breed,
+      search: filters.q,
       page,
     }),
     getPetTerms(),
   ]);
 
   const totalPages = Math.ceil(total / PETS_PER_PAGE);
-  const isFiltered = !!(filters.species || filters.breed);
+  const isFiltered = !!(filters.species || filters.breed || filters.q);
 
   return (
     <div className='grid items-start gap-8 lg:grid-cols-[16rem_1fr]'>

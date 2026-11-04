@@ -63,6 +63,8 @@ export type PetQuery = {
   petStatus?: string;
   species?: string;
   breed?: string;
+  /** Search text; WordPress matches it against pet names. */
+  search?: string;
   /** Page number, starting at 1. */
   page?: number;
 };

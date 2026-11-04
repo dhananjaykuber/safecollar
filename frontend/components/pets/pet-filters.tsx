@@ -1,7 +1,8 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { SearchFilter } from '@/components/pets/search-filter';
 import { StatusFilter } from '@/components/pets/status-filter';
 import { TermFilter } from '@/components/pets/term-filter';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,7 @@ type PetFiltersProps = {
   breeds: Term[];
 };
 
-/** Status, species and breed filters for Lost & Found, kept in the URL. */
+/** Search, status, species and breed filters for Lost & Found, kept in the URL. */
 export function PetFilters({ filters, species, breeds }: PetFiltersProps) {
   const router = useRouter();
 
@@ -25,24 +26,33 @@ export function PetFilters({ filters, species, breeds }: PetFiltersProps) {
     router.push(filtersHref({ ...filters, ...changes }), { scroll: false });
   };
 
-  const hasTermFilters = !!(filters.species || filters.breed);
+  // Bumped by Clear to empty the search box, which keeps its own text.
+  const [searchKey, setSearchKey] = useState(0);
+  const hasClearable = !!(filters.species || filters.breed || filters.q);
+
+  const clear = () => {
+    setSearchKey((key) => key + 1);
+    update({ species: '', breed: '', q: '' });
+  };
 
   return (
     <Card>
       <CardHeader className='flex flex-row items-center justify-between'>
         <CardTitle>Filter pets</CardTitle>
-        {hasTermFilters && (
-          <Button
-            variant='ghost'
-            size='sm'
-            onClick={() => update({ species: '', breed: '' })}
-          >
+        {hasClearable && (
+          <Button variant='ghost' size='sm' onClick={clear}>
             Clear
           </Button>
         )}
       </CardHeader>
 
       <CardContent className='flex flex-col gap-6'>
+        <SearchFilter
+          key={searchKey}
+          value={filters.q}
+          onChange={(q) => update({ q })}
+        />
+
         <FilterGroup title='Status'>
           <StatusFilter
             value={filters.status}
