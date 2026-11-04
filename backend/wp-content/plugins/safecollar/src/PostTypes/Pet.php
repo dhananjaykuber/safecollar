@@ -23,6 +23,7 @@ class Pet {
 	 */
 	protected function __construct() {
 		add_action( 'init', array( $this, 'register_post_type' ) );
+		add_action( 'before_delete_post', array( $this, 'delete_photo' ), 10, 2 );
 	}
 
 	/**
@@ -53,5 +54,26 @@ class Pet {
 				'graphql_plural_name' => 'pets',
 			)
 		);
+	}
+
+	/**
+	 * Delete a pet's photo along with the pet.
+	 *
+	 * WordPress keeps attachments when their parent is deleted. Only a photo
+	 * attached to this pet is removed, so shared images are left alone.
+	 *
+	 * @param int      $post_id Post ID.
+	 * @param \WP_Post $post    Post being deleted.
+	 */
+	public function delete_photo( $post_id, $post ): void {
+		if ( self::SLUG !== $post->post_type ) {
+			return;
+		}
+
+		$image_id = (int) get_post_thumbnail_id( $post_id );
+
+		if ( $image_id && wp_get_post_parent_id( $image_id ) === (int) $post_id ) {
+			wp_delete_attachment( $image_id, true );
+		}
 	}
 }
