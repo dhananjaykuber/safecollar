@@ -1,5 +1,12 @@
-import { RegisterForm } from '@/components/auth/register-form';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import Link from "next/link";
+import { RegisterForm } from "@/components/auth/register-form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 export default function RegisterPage() {
   return (
@@ -7,9 +14,19 @@ export default function RegisterPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Create an account</CardTitle>
+          <CardDescription>
+            Register so you can add your pets and report them quickly if they go
+            missing.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-col gap-4">
           <RegisterForm />
+          <p className="text-sm text-muted-foreground">
+            Already have an account?{" "}
+            <Link href="/login" className="underline">
+              Log in
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

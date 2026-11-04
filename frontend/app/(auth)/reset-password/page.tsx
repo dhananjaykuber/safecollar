@@ -2,7 +2,13 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { ResetPasswordForm } from '@/components/auth/reset-password-form';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export const metadata: Metadata = {
@@ -17,12 +23,21 @@ export default function ResetPasswordPage({
       <Card className='w-full max-w-sm'>
         <CardHeader>
           <CardTitle>Choose a new password</CardTitle>
+          <CardDescription>
+            Pick a password with at least 8 characters.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className='flex flex-col gap-4'>
           {/* The key and login come from the URL, so they're read below Suspense. */}
           <Suspense fallback={<Skeleton className='h-40 w-full' />}>
             <ResetPassword searchParams={searchParams} />
           </Suspense>
+          <p className='text-sm text-muted-foreground'>
+            Remembered it?{' '}
+            <Link href='/login' className='underline'>
+              Log in
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </main>

@@ -1,6 +1,12 @@
 import Link from 'next/link';
 import { LoginForm } from '@/components/auth/login-form';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 export default function LoginPage() {
   return (
@@ -8,6 +14,9 @@ export default function LoginPage() {
       <Card className='w-full max-w-sm'>
         <CardHeader>
           <CardTitle>Log in</CardTitle>
+          <CardDescription>
+            Welcome back. Log in to manage your pets.
+          </CardDescription>
         </CardHeader>
         <CardContent className='flex flex-col gap-4'>
           <LoginForm />
