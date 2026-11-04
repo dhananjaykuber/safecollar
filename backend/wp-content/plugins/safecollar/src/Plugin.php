@@ -33,6 +33,7 @@ class Plugin {
 		Users\MediaAccess::instance();
 		Users\PasswordReset::instance();
 		Users\JwtSessions::instance();
+		Users\LoginDoor::instance();
 
 		GraphQL\PetMutations::instance();
 		GraphQL\PetFields::instance();
