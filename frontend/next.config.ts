@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 const wordpressOrigin = new URL(process.env.GRAPHQL_URL ?? "http://localhost").origin;
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Bundle a minimal Node server into .next/standalone for the Docker image.
+  output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {

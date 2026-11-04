@@ -1,0 +1,65 @@
+services:
+  wordpress:
+    # Core is copied into the wp-core volume on first start and updated from wp-admin after that.
+    # Only wp-content/plugins comes from git (synced by .github/workflows/deploy.yml).
+    image: wordpress:php8.5-apache
+    restart: unless-stopped
+    depends_on:
+      - db
+    volumes:
+      - wp-core:/var/www/html
+      - ./wp-content:/var/www/html/wp-content
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/safecollar.ini:ro
+      - ./docker/apache-auth.conf:/etc/apache2/conf-enabled/safecollar-auth.conf:ro
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      # Only used when wp-config.php is first created; values come from .env next to this file
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'SAFECOLLAR_FRONTEND_URL', '${FRONTEND_URL}' );
+        define( 'GRAPHQL_JWT_AUTH_SECRET_KEY', '${JWT_SECRET}' );
+        define( 'DISALLOW_FILE_EDIT', true );
+    networks:
+      - default
+      - proxy
+    # caddy-docker-proxy on the server reads these labels to route the domain
+    labels:
+      caddy: ${SITE_DOMAIN}
+      caddy.encode: zstd gzip
+      caddy.reverse_proxy: "{{upstreams 80}}"
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    volumes:
+      - db:/var/lib/mysql
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+
+  # WP-CLI, run on demand: docker compose run --rm cli wp plugin list
+  cli:
+    image: wordpress:cli-php8.5
+    profiles: [cli]
+    user: "33:33"
+    depends_on:
+      - db
+    volumes_from:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+
+volumes:
+  wp-core:
+  db:
+
+networks:
+  proxy:
+    external: true

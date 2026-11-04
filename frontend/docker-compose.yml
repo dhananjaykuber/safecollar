@@ -1,0 +1,20 @@
+services:
+  web:
+    # Built by GitHub Actions and loaded onto the server; see .github/workflows/deploy.yml
+    image: safecollar-frontend:latest
+    restart: unless-stopped
+    # GRAPHQL_URL and SITE_DOMAIN live in .env next to this file on the server
+    env_file: .env
+    networks:
+      - proxy
+    # caddy-docker-proxy on the server reads these labels to route the domains
+    labels:
+      caddy_0: ${SITE_DOMAIN}
+      caddy_0.encode: zstd gzip
+      caddy_0.reverse_proxy: "{{upstreams 3000}}"
+      caddy_1: www.${SITE_DOMAIN}
+      caddy_1.redir: "https://${SITE_DOMAIN}{uri} permanent"
+
+networks:
+  proxy:
+    external: true
