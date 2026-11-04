@@ -14,8 +14,9 @@ class Status extends Taxonomy {
 
 	const SLUG = 'pet_status';
 
-	const FOUND   = 'found';
+	const SAFE    = 'safe';
 	const MISSING = 'missing';
+	const FOUND   = 'found';
 
 	/**
 	 * Taxonomy key.
@@ -50,10 +51,10 @@ class Status extends Taxonomy {
 	protected function get_args(): array {
 		return array(
 			'rewrite'      => array( 'slug' => 'pet-status' ),
-			// New pets are safe with their owner until reported missing.
+			// Owners' pets are safe at home until reported missing.
 			'default_term' => array(
-				'name' => __( 'Found', 'safecollar' ),
-				'slug' => self::FOUND,
+				'name' => __( 'Safe', 'safecollar' ),
+				'slug' => self::SAFE,
 			),
 			// Terms are fixed: nobody can add, edit or delete them, only assign.
 			'capabilities' => array(
@@ -71,9 +72,12 @@ class Status extends Taxonomy {
 	public function register_taxonomy(): void {
 		parent::register_taxonomy();
 
+		// Safe: an owner's pet at home. Missing: an owner's pet that's lost.
+		// Found: a stray someone found, reported by the finder.
 		$terms = array(
-			self::FOUND   => __( 'Found', 'safecollar' ),
+			self::SAFE    => __( 'Safe', 'safecollar' ),
 			self::MISSING => __( 'Missing', 'safecollar' ),
+			self::FOUND   => __( 'Found', 'safecollar' ),
 		);
 
 		foreach ( $terms as $slug => $name ) {
