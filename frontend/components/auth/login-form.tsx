@@ -1,6 +1,7 @@
 'use client';
 
 import { startTransition, useActionState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginUser, type LoginState } from '@/app/(auth)/actions';
@@ -40,6 +41,13 @@ export function LoginForm() {
         type='password'
         serverError={state.errors?.password?.[0]}
       />
+
+      <Link
+        href='/forgot-password'
+        className='-mt-2 self-end text-sm text-muted-foreground underline'
+      >
+        Forgot password?
+      </Link>
 
       {state.message && (
         <p className='text-sm text-destructive'>{state.message}</p>
