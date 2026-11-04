@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { markFound } from '@/app/dashboard/pets/actions';
+import { markSafe } from '@/app/dashboard/pets/actions';
 import { ReportMissingForm } from '@/components/dashboard/report-missing-form';
 import {
   AlertDialog,
@@ -25,7 +25,7 @@ import { Switch } from '@/components/ui/switch';
 import type { Pet } from '@/lib/types';
 
 /**
- * Switch to report a pet missing or mark it found.
+ * Switch to report a pet missing, or mark it safe at home again.
  * On: asks for the missing details first. Off: asks for confirmation first.
  * The switch shows the saved status, so cancelling leaves it unchanged.
  */
@@ -36,9 +36,9 @@ export function MissingToggle({ pet }: { pet: Pet }) {
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  const handleFound = () => {
+  const handleSafe = () => {
     startTransition(async () => {
-      const result = await markFound(pet.databaseId);
+      const result = await markSafe(pet.databaseId);
 
       setError(result.message);
       if (!result.message) {
@@ -82,7 +82,7 @@ export function MissingToggle({ pet }: { pet: Pet }) {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Mark {pet.title} as found?</AlertDialogTitle>
+            <AlertDialogTitle>Is {pet.title} home safe?</AlertDialogTitle>
             <AlertDialogDescription>
               This removes the missing report: when and where {pet.title} was
               last seen, and the reward.
@@ -91,8 +91,8 @@ export function MissingToggle({ pet }: { pet: Pet }) {
           {error && <p className='text-sm text-destructive'>{error}</p>}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleFound} disabled={pending}>
-              {pending ? 'Saving…' : 'Mark as found'}
+            <AlertDialogAction onClick={handleSafe} disabled={pending}>
+              {pending ? 'Saving…' : 'Yes, mark as safe'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

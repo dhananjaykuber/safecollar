@@ -7,16 +7,8 @@ import { reportMissing, type MissingState } from '@/app/dashboard/pets/actions';
 import { FormField } from '@/components/form/form-field';
 import { Button } from '@/components/ui/button';
 import { DialogClose, DialogFooter } from '@/components/ui/dialog';
+import { nowForInput } from '@/lib/helpers';
 import { missingSchema, type MissingInput } from '@/lib/validations/pet';
-
-/** The current local time as a datetime-local value, e.g. "2026-11-04T18:30". */
-function nowForInput(): string {
-  const now = new Date();
-  // datetime-local wants local time, but toISOString() gives UTC.
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-    .toISOString()
-    .slice(0, 16);
-}
 
 type ReportMissingFormProps = {
   petId: number;

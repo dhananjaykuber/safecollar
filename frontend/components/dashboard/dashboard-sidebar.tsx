@@ -3,7 +3,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, PawPrint, PlusCircle, User } from 'lucide-react';
+import { HandHeart, LogOut, PawPrint, PlusCircle, User } from 'lucide-react';
 import { logout } from '@/app/(auth)/actions';
 import {
   Sidebar,
@@ -21,6 +21,7 @@ import {
 const LINKS = [
   { href: '/dashboard', label: 'All pets', icon: PawPrint },
   { href: '/dashboard/pets/new', label: 'Add pet', icon: PlusCircle },
+  { href: '/dashboard/found/new', label: 'Report found pet', icon: HandHeart },
   { href: '/dashboard/profile', label: 'Profile', icon: User },
 ];
 

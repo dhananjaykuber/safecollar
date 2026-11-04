@@ -4,6 +4,7 @@ import { PawPrint, Pencil } from 'lucide-react';
 import { DeletePetButton } from '@/components/dashboard/delete-pet-button';
 import { MissingToggle } from '@/components/dashboard/missing-toggle';
 import { PetQrDialog } from '@/components/dashboard/pet-qr-dialog';
+import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Pet } from '@/lib/types';
@@ -18,6 +19,8 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;
   const href = `/pets/${pet.slug}`;
+  // A stray this user reported finding, not their own pet.
+  const isFoundReport = pet.petStatus === 'found';
 
   return (
     <Card className='overflow-hidden pt-0'>
@@ -38,11 +41,14 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
       </Link>
 
       <CardHeader>
-        <CardTitle className='text-lg'>
-          <Link href={href} className='hover:underline'>
-            {pet.title}
-          </Link>
-        </CardTitle>
+        <div className='flex items-center justify-between gap-2'>
+          <CardTitle className='text-lg'>
+            <Link href={href} className='hover:underline'>
+              {pet.title}
+            </Link>
+          </CardTitle>
+          {isFoundReport && <Badge variant='secondary'>Found</Badge>}
+        </div>
         {(species || breed) && (
           <p className='text-sm text-muted-foreground'>
             {[species, breed].filter(Boolean).join(' · ')}
@@ -50,20 +56,31 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
         )}
       </CardHeader>
 
-      <CardFooter className='mt-auto justify-between gap-2'>
-        <div className='flex gap-2'>
-          <Link
-            href={`/dashboard/pets/${pet.databaseId}/edit`}
-            className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          >
-            <Pencil />
-            Edit
-          </Link>
-          <PetQrDialog pet={pet} />
+      {isFoundReport ? (
+        // Owners get the full actions; a finder can only remove the report
+        // once the pet is back with its owner.
+        <CardFooter className='mt-auto justify-between gap-2'>
+          <span className='text-sm text-muted-foreground'>
+            You reported finding this pet
+          </span>
           <DeletePetButton pet={pet} />
-        </div>
-        <MissingToggle pet={pet} />
-      </CardFooter>
+        </CardFooter>
+      ) : (
+        <CardFooter className='mt-auto justify-between gap-2'>
+          <div className='flex gap-2'>
+            <Link
+              href={`/dashboard/pets/${pet.databaseId}/edit`}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            >
+              <Pencil />
+              Edit
+            </Link>
+            <PetQrDialog pet={pet} />
+            <DeletePetButton pet={pet} />
+          </div>
+          <MissingToggle pet={pet} />
+        </CardFooter>
+      )}
     </Card>
   );
 }

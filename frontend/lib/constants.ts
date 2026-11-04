@@ -16,3 +16,6 @@ export const TERMS_PER_REQUEST = 100;
  * opened the dashboard.
  */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
+
+/** The dashboard page for reporting a stray you found. */
+export const REPORT_FOUND_HREF = '/dashboard/found/new';

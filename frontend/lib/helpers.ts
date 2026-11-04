@@ -12,3 +12,12 @@ export function formatDate(value: string): string {
     timeZone: 'UTC',
   });
 }
+
+/** The current local time as a datetime-local value, e.g. "2026-11-04T18:30". */
+export function nowForInput(): string {
+  const now = new Date();
+  // datetime-local wants local time, but toISOString() gives UTC.
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}

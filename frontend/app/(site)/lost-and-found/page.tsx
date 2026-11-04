@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import Link from 'next/link';
 import { PetCard } from '@/components/pets/pet-card';
 import { PetFilters } from '@/components/pets/pet-filters';
 import { PetPagination } from '@/components/pets/pet-pagination';
+import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { filtersHref, type Filters, type PetStatus } from '@/lib/pet-filters';
-import { PETS_PER_PAGE } from '@/lib/constants';
+import { PETS_PER_PAGE, REPORT_FOUND_HREF } from '@/lib/constants';
 import { getPetTerms, getPets } from '@/lib/pets';
 
 export const metadata: Metadata = {
@@ -20,7 +22,7 @@ function first(value: string | string[] | undefined): string {
 
 const EMPTY_MESSAGES: Record<PetStatus, string> = {
   missing: 'No missing pets right now.',
-  found: 'No found pets right now.',
+  found: 'No found strays right now.',
 };
 
 export default function LostAndFoundPage({
@@ -90,11 +92,21 @@ async function PetResults({
         </p>
 
         {pets.length === 0 ? (
-          <p className='rounded-3xl border border-dashed py-16 text-center text-muted-foreground'>
-            {isFiltered
-              ? 'No pets match these filters.'
-              : EMPTY_MESSAGES[filters.status]}
-          </p>
+          <div className='flex flex-col items-center gap-4 rounded-3xl border border-dashed py-16 text-center text-muted-foreground'>
+            <p>
+              {isFiltered
+                ? 'No pets match these filters.'
+                : EMPTY_MESSAGES[filters.status]}
+            </p>
+            {filters.status === 'found' && (
+              <Link
+                href={REPORT_FOUND_HREF}
+                className={buttonVariants({ variant: 'outline' })}
+              >
+                Found a pet? Report it
+              </Link>
+            )}
+          </div>
         ) : (
           <div className='grid gap-6 sm:grid-cols-2 xl:grid-cols-3'>
             {pets.map((pet) => (

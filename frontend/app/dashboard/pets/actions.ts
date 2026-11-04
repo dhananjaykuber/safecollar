@@ -4,14 +4,18 @@ import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { PETS_CACHE_TAG } from '@/lib/constants';
+import type { PetStatusSlug } from '@/lib/pet-status';
 import { wpGraphQL } from '@/lib/graphql';
 import { deleteMedia, uploadMedia } from '@/lib/media';
 import { getAuthToken } from '@/lib/session';
+import { getPetTerms } from '@/lib/pets';
 import {
   editPetSchema,
+  foundSchema,
   missingSchema,
   petSchema,
   type EditPetInput,
+  type FoundInput,
   type MissingInput,
 } from '@/lib/validations/pet';
 
@@ -211,13 +215,13 @@ export async function reportMissing(
 }
 
 /**
- * Marks a pet as found and clears its missing details.
+ * Marks a pet as safe at home and clears its missing details.
  *
  * @param id The pet's database ID.
  * @returns A message on failure; empty on success.
  */
-export async function markFound(id: number): Promise<MissingState> {
-  return setStatus(id, 'found', {
+export async function markSafe(id: number): Promise<MissingState> {
+  return setStatus(id, 'safe', {
     missingSince: '',
     lastSeenLocation: '',
     reward: '',
@@ -229,7 +233,7 @@ export async function markFound(id: number): Promise<MissingState> {
  */
 async function setStatus(
   id: number,
-  status: 'missing' | 'found',
+  status: PetStatusSlug,
   details: MissingInput,
 ): Promise<MissingState> {
   const token = await getAuthToken();
@@ -296,4 +300,91 @@ export async function deletePet(id: number): Promise<{ message?: string }> {
   updateTag(PETS_CACHE_TAG);
 
   return {};
+}
+
+export type FoundState = {
+  errors?: Partial<Record<keyof FoundInput, string[]>>;
+  message?: string;
+};
+
+/**
+ * Reports a stray the logged-in user found. It's saved as a pet with the
+ * Found status, owned by the finder, with the finder's phone as the contact.
+ *
+ * @param _prevState The previous state of the form.
+ * @param input The stray's details; foundOn is an ISO date.
+ * @returns Field errors or a message on failure; redirects on success.
+ */
+export async function reportFound(
+  _prevState: FoundState,
+  input: FoundInput,
+): Promise<FoundState> {
+  const parsed = foundSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const token = await getAuthToken();
+
+  if (!token) {
+    redirect('/login');
+  }
+
+  const {
+    photo,
+    name,
+    species,
+    breed,
+    foundOn,
+    foundAt,
+    description,
+    contact,
+  } = parsed.data;
+
+  // Strays rarely have a known name, so describe them instead.
+  const speciesName =
+    (await getPetTerms()).species.find((term) => term.slug === species)?.name ??
+    'pet';
+  const title = name || `Found ${speciesName.toLowerCase()} near ${foundAt}`;
+
+  let featuredImageId: number;
+
+  try {
+    featuredImageId = await uploadMedia(photo, token);
+  } catch {
+    return { message: 'Could not upload photo. Please try again.' };
+  }
+
+  try {
+    await wpGraphQL(
+      CREATE_PET,
+      {
+        input: {
+          title,
+          status: 'PUBLISH',
+          petStatuses: { append: false, nodes: [{ slug: 'found' }] },
+          allSpecies: { nodes: [{ slug: species }] },
+          ...(breed && { breeds: { nodes: [{ slug: breed }] } }),
+          featuredImageId,
+          // Found strays reuse the missing fields for when and where.
+          petDetails: {
+            missingSince: foundOn,
+            lastSeenLocation: foundAt,
+            distinctiveMarks: description,
+            emergencyContact: contact,
+          },
+        },
+      },
+      { token },
+    );
+  } catch {
+    await deleteMedia(featuredImageId, token).catch(() => {});
+    return { message: 'Could not report the pet. Please try again.' };
+  }
+
+  // Show it on Lost & Found straight away.
+  updateTag(PETS_CACHE_TAG);
+
+  redirect('/dashboard');
 }

@@ -8,7 +8,7 @@ export async function PetStats() {
 
   const stats = [
     { icon: Search, label: 'Pets missing', value: counts.missing },
-    { icon: House, label: 'Pets found', value: counts.found },
+    { icon: House, label: 'Strays found', value: counts.found },
     { icon: PawPrint, label: 'Pets registered', value: counts.all },
   ];
 
