@@ -4,14 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { PetDetails, PetDetailsSkeleton } from '@/components/pets/pet-details';
-import { getPetBySlug, getPets } from '@/lib/pets';
-
-// Prerenders the first page of pets; the rest render on their first visit.
-export async function generateStaticParams() {
-  const { pets } = await getPets();
-
-  return pets.map((pet) => ({ slug: pet.slug }));
-}
+import { getPetBySlug } from '@/lib/pets';
 
 export async function generateMetadata({
   params,
