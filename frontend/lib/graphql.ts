@@ -25,6 +25,16 @@ function endpoint(): string {
 }
 
 /**
+ * The header that proves a request comes from this app (see ApiKey.php in
+ * the WordPress plugin). Empty when WORDPRESS_API_KEY isn't set, e.g. locally.
+ */
+export function apiKeyHeader(): Record<string, string> {
+  const key = process.env.WORDPRESS_API_KEY;
+
+  return key ? { 'X-SafeCollar-Key': key } : {};
+}
+
+/**
  * Executes a GraphQL query against the WordPress GraphQL endpoint.
  * Throws a GraphQLRequestError if WordPress can't be reached or responds badly,
  * and a GraphQLError if the response contains errors.
@@ -41,6 +51,7 @@ export async function wpGraphQL<T>(
 ): Promise<T> {
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...apiKeyHeader(),
   };
 
   if (token) {

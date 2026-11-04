@@ -8,6 +8,7 @@ COPY . .
 # prerendered from WordPress during the build, and NEXT_PUBLIC_* values are
 # inlined into the bundle, so these must be set at build time.
 ARG GRAPHQL_URL
+ARG WORDPRESS_API_KEY
 ARG NEXT_PUBLIC_SITE_URL
 # public/ is empty and git doesn't keep empty folders.
 RUN mkdir -p public && npm run build

@@ -1,4 +1,5 @@
 import 'server-only';
+import { apiKeyHeader } from '@/lib/graphql';
 
 /**
  * Returns the WordPress REST media endpoint, built from GRAPHQL_URL.
@@ -23,6 +24,7 @@ export async function uploadMedia(file: File, token: string): Promise<number> {
   const response = await fetch(mediaEndpoint(), {
     method: 'POST',
     headers: {
+      ...apiKeyHeader(),
       Authorization: `Bearer ${token}`,
       'Content-Type': file.type,
       'Content-Disposition': `attachment; filename="${encodeURIComponent(file.name)}"`,
@@ -50,7 +52,7 @@ export async function uploadMedia(file: File, token: string): Promise<number> {
 export async function deleteMedia(id: number, token: string): Promise<void> {
   const response = await fetch(`${mediaEndpoint()}/${id}?force=true`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { ...apiKeyHeader(), Authorization: `Bearer ${token}` },
     cache: 'no-store',
   });
 

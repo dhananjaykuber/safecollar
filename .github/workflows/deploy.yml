@@ -117,10 +117,12 @@ jobs:
       - name: Build image
         env:
           GRAPHQL_URL: ${{ secrets.GRAPHQL_URL }}
+          WORDPRESS_API_KEY: ${{ secrets.WORDPRESS_API_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
         run: |
           docker build -t "$FRONTEND_IMAGE" \
             --build-arg GRAPHQL_URL \
+            --build-arg WORDPRESS_API_KEY \
             --build-arg NEXT_PUBLIC_SITE_URL \
             .
 
