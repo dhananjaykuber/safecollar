@@ -62,30 +62,3 @@ cp .env.example .env.local   # then fill in the values
 npm install
 npm run dev                  # http://localhost:3000
 ```
-
-## Deployment
-
-Every push to `main` deploys with GitHub Actions (`.github/workflows/deploy.yml`): only the part that changed, and the backend first.
-
-- **Backend:** plugins are installed with Composer on GitHub and copied to `/srv/sites/safecollar-backend`, where Docker Compose runs WordPress and MariaDB.
-- **Frontend:** the Docker image is built on GitHub, sent to the server and started in `/srv/sites/safecollar`.
-- **HTTPS:** `caddy-docker-proxy` on the server routes each domain to its container.
-
-**GitHub secrets** (Settings → Environments → Production): `SSH_KEY`, `SSH_HOST`, `SSH_USER`, `GRAPHQL_URL` (e.g. `https://api.example.com/graphql`) and `NEXT_PUBLIC_SITE_URL` (e.g. `https://example.com`, used in QR codes).
-
-**First deploy**
-
-1. Point DNS for the domains (e.g. `example.com`, `www.example.com`, `api.example.com`) at the server.
-2. On the server, create `/srv/sites/safecollar-backend/.env` from `backend/.env.example`, and `/srv/sites/safecollar/.env` from `frontend/.env.example`.
-3. Run the workflow (**Actions → Deploy → Run workflow**). The frontend build fails until WordPress is installed; that's expected.
-4. In `/srv/sites/safecollar-backend`, install WordPress and activate the plugins:
-   ```bash
-   docker compose run --rm cli wp core install --url="https://api.example.com" --title="SafeCollar" --admin_user="..." --admin_email="..."
-   docker compose run --rm cli wp rewrite structure '/%postname%/' --hard
-   docker compose run --rm cli wp plugin activate --all
-   ```
-5. Add the species and breeds in wp-admin, then run the workflow again.
-
-The settings in `.env` (frontend URL, JWT secret) are read when the container starts: to change one, edit `.env` and run `docker compose up -d`. Don't change `DB_PASSWORD` after the first start.
-
-Dependabot opens pull requests for plugin, package and Docker image updates. Merging one deploys it, so test it locally first.
