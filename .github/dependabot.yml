@@ -1,0 +1,61 @@
+# Opens pull requests when dependencies have new versions.
+# Merging one into main deploys it, so test it locally first.
+version: 2
+updates:
+  # WordPress plugins (backend/composer.json).
+  - package-ecosystem: composer
+    directory: /backend
+    schedule:
+      interval: daily
+    groups:
+      wordpress-plugins:
+        patterns: ["wpackagist-plugin/*"]
+    ignore:
+      # Defined inline in composer.json from its release zip, so Dependabot
+      # can't see new versions. Update the URL and version by hand.
+      - dependency-name: wp-graphql/wp-graphql-jwt-authentication
+    commit-message:
+      prefix: "Update plugins:"
+
+  # Frontend packages (frontend/package.json).
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: daily
+    groups:
+      # These must stay on matching versions, so they're always updated together.
+      nextjs:
+        patterns: ["next", "eslint-config-next"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      # Other minor and patch updates together in one pull request; major
+      # updates get their own, since they're more likely to break things.
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # The types must match the Node version we run (node:22 in the Dockerfile),
+      # not the newest Node release.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Update packages:"
+
+  # The Node base image in frontend/Dockerfile.
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: daily
+    ignore:
+      # Stay on Node 22; moving to a new major is a deliberate change.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message:
+      prefix: "Update Docker image:"
+
+  # Actions used in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: "Update actions:"
