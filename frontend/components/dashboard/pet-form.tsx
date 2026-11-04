@@ -8,11 +8,7 @@ import {
   updatePet,
   type PetState,
 } from '@/app/dashboard/pets/actions';
-import {
-  editPetSchema,
-  petSchema,
-  type EditPetInput,
-} from '@/lib/validations/pet';
+import { editPetSchema, type EditPetInput } from '@/lib/validations/pet';
 import type { Pet, Term } from '@/lib/types';
 import { FormField } from '@/components/form/form-field';
 import { ImageInput } from '@/components/form/image-input';
@@ -36,14 +32,18 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
     initialState,
   );
 
-  const { control, handleSubmit } = useForm<EditPetInput>({
-    // A new pet needs a photo; when editing, an empty photo keeps the current one.
-    resolver: zodResolver(pet ? editPetSchema : petSchema),
+  const hasPhoto = !!pet?.featuredImage;
+
+  const { control, handleSubmit, setValue } = useForm<EditPetInput>({
+    // Works for adding too: a new pet has no photo to keep, so one is required.
+    resolver: zodResolver(editPetSchema),
     defaultValues: {
       name: pet?.title ?? '',
       species: pet?.species ?? '',
       breed: pet?.breed ?? '',
       photo: undefined,
+      // Editing keeps the current photo until the owner removes it.
+      keepPhoto: hasPhoto,
       distinctiveMarks: pet?.petDetails.distinctiveMarks ?? '',
       medicalNotes: pet?.petDetails.medicalNotes ?? '',
       emergencyContact: pet?.petDetails.emergencyContact ?? '',
@@ -60,9 +60,26 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
     <form onSubmit={handleSubmit(onSubmit)} className='flex flex-col gap-4'>
       <FormField
         control={control}
+        name='photo'
+        label='Photo'
+        serverError={state.errors?.photo?.[0]}
+        required
+      >
+        {(field) => (
+          <ImageInput
+            field={field}
+            currentImage={pet?.featuredImage?.node.sourceUrl}
+            onRemoveCurrent={() => setValue('keepPhoto', false)}
+          />
+        )}
+      </FormField>
+
+      <FormField
+        control={control}
         name='name'
         label='Name'
         serverError={state.errors?.name?.[0]}
+        required
       />
 
       <div className='grid gap-4 sm:grid-cols-2'>
@@ -71,6 +88,7 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
           name='species'
           label='Species'
           serverError={state.errors?.species?.[0]}
+          required
         >
           {(field) => (
             <TermSelect
@@ -84,8 +102,9 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
         <FormField
           control={control}
           name='breed'
-          label='Breed (optional)'
+          label='Breed'
           serverError={state.errors?.breed?.[0]}
+          required
         >
           {(field) => (
             <TermSelect
@@ -99,23 +118,10 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
 
       <FormField
         control={control}
-        name='photo'
-        label={pet ? 'Photo (leave empty to keep the current one)' : 'Photo'}
-        serverError={state.errors?.photo?.[0]}
-      >
-        {(field) => (
-          <ImageInput
-            field={field}
-            currentImage={pet?.featuredImage?.node.sourceUrl}
-          />
-        )}
-      </FormField>
-
-      <FormField
-        control={control}
         name='distinctiveMarks'
         label='Distinctive marks'
         serverError={state.errors?.distinctiveMarks?.[0]}
+        required
       >
         {(field) => (
           <Textarea {...field} placeholder='e.g. white patch on left ear' />
@@ -125,7 +131,7 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
       <FormField
         control={control}
         name='medicalNotes'
-        label='Medical notes'
+        label='Medical notes (optional)'
         serverError={state.errors?.medicalNotes?.[0]}
       >
         {(field) => (
@@ -143,6 +149,7 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
           label='Emergency contact'
           type='tel'
           serverError={state.errors?.emergencyContact?.[0]}
+          required
         />
 
         <FormField

@@ -17,9 +17,12 @@ const photoSchema = z
 export const petSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   species: z.string().min(1, 'Species is required'),
-  breed: z.string(),
+  breed: z.string().min(1, 'Breed is required'),
   photo: photoSchema,
-  distinctiveMarks: z.string().trim(),
+  distinctiveMarks: z
+    .string()
+    .trim()
+    .min(1, 'Distinctive marks help people recognise your pet'),
   medicalNotes: z.string().trim(),
   emergencyContact: z.string().trim().min(1, 'Emergency contact is required'),
   secondaryContact: z.string().trim(),
@@ -27,10 +30,19 @@ export const petSchema = z.object({
 
 export type PetInput = z.infer<typeof petSchema>;
 
-/** Editing: the photo is optional; leaving it empty keeps the current one. */
-export const editPetSchema = petSchema.extend({
-  photo: photoSchema.optional(),
-});
+/**
+ * Editing: a new photo is optional while the current one is kept.
+ * keepPhoto is true when the pet has a photo and the owner hasn't removed it.
+ */
+export const editPetSchema = petSchema
+  .extend({
+    photo: photoSchema.optional(),
+    keepPhoto: z.boolean(),
+  })
+  .refine((data) => data.photo || data.keepPhoto, {
+    message: 'Photo is required',
+    path: ['photo'],
+  });
 
 export type EditPetInput = z.infer<typeof editPetSchema>;
 

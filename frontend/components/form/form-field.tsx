@@ -12,11 +12,14 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/form/password-input';
 
-type FieldProps<T extends FieldValues, N extends FieldPath<T>> =
-  ControllerRenderProps<T, N> & {
-    id: string;
-    'aria-invalid': boolean;
-  };
+type FieldProps<
+  T extends FieldValues,
+  N extends FieldPath<T>,
+> = ControllerRenderProps<T, N> & {
+  id: string;
+  'aria-invalid': boolean;
+  'aria-required'?: boolean;
+};
 
 type FormFieldProps<T extends FieldValues, N extends FieldPath<T>> = {
   control: Control<T>;
@@ -26,6 +29,8 @@ type FormFieldProps<T extends FieldValues, N extends FieldPath<T>> = {
   type?: HTMLInputTypeAttribute;
   /** Error returned by the Server Action for this field. */
   serverError?: string;
+  /** Marks the label with a red asterisk. Validation still comes from the schema. */
+  required?: boolean;
   /** Renders a custom control (Select, Textarea…); defaults to an Input. */
   children?: (field: FieldProps<T, N>) => ReactNode;
 };
@@ -40,6 +45,7 @@ export function FormField<T extends FieldValues, N extends FieldPath<T>>({
   label,
   type = 'text',
   serverError,
+  required = false,
   children,
 }: FormFieldProps<T, N>) {
   return (
@@ -49,12 +55,26 @@ export function FormField<T extends FieldValues, N extends FieldPath<T>>({
       render={({ field, fieldState }) => {
         const invalid = fieldState.invalid || !!serverError;
         const error =
-          fieldState.error ?? (serverError ? { message: serverError } : undefined);
-        const props = { ...field, id: name, 'aria-invalid': invalid };
+          fieldState.error ??
+          (serverError ? { message: serverError } : undefined);
+        const props = {
+          ...field,
+          id: name,
+          'aria-invalid': invalid,
+          'aria-required': required || undefined,
+        };
 
         return (
           <Field data-invalid={invalid}>
-            <FieldLabel htmlFor={name}>{label}</FieldLabel>
+            <FieldLabel htmlFor={name}>
+              {label}
+              {/* Screen readers get aria-required instead of the star. */}
+              {required && (
+                <span aria-hidden className='text-destructive'>
+                  *
+                </span>
+              )}
+            </FieldLabel>
             {children ? (
               children(props)
             ) : type === 'password' ? (

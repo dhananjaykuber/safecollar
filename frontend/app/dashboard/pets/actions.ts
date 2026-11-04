@@ -129,7 +129,23 @@ export async function updatePet(
     redirect('/login');
   }
 
-  const { name, species, breed, photo, ...petDetails } = parsed.data;
+  const {
+    name,
+    species,
+    breed,
+    photo,
+    distinctiveMarks,
+    medicalNotes,
+    emergencyContact,
+    secondaryContact,
+  } = parsed.data;
+  // Only the ACF fields; keepPhoto is a form flag, not pet data.
+  const petDetails = {
+    distinctiveMarks,
+    medicalNotes,
+    emergencyContact,
+    secondaryContact,
+  };
 
   let featuredImageId: number | undefined;
 
