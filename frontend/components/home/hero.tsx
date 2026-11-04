@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { Heart, MapPin, PawPrint, Search } from 'lucide-react';
+import { HandHeart, Heart, MapPin, PawPrint, Search } from 'lucide-react';
 import { PawPrints } from '@/components/home/paw-prints';
 import { buttonVariants } from '@/components/ui/button';
-import { ADD_PET_HREF } from '@/lib/constants';
+import { ADD_PET_HREF, REPORT_FOUND_HREF } from '@/lib/constants';
 
 /** Homepage intro: text and actions on the left, a paw illustration on the right. */
 export function Hero() {
@@ -40,6 +40,13 @@ export function Hero() {
               Register your pet
             </Link>
           </div>
+          <Link
+            href={REPORT_FOUND_HREF}
+            className='flex w-fit items-center gap-1.5 text-sm font-medium text-primary-strong hover:underline'
+          >
+            <HandHeart className='size-4' />
+            Found a pet? Report it here
+          </Link>
         </div>
 
         <PawIllustration />
