@@ -259,3 +259,41 @@ async function setStatus(
 
   return {};
 }
+
+const DELETE_PET = `
+  mutation DeletePet($input: DeletePetInput!) {
+    deletePet(input: $input) {
+      deletedId
+    }
+  }
+`;
+
+/**
+ * Permanently deletes a pet owned by the logged-in user, with its photo.
+ * WordPress refuses to delete other users' pets.
+ *
+ * @param id The pet's database ID.
+ * @returns A message on failure; empty on success.
+ */
+export async function deletePet(id: number): Promise<{ message?: string }> {
+  const token = await getAuthToken();
+
+  if (!token) {
+    redirect('/login');
+  }
+
+  try {
+    await wpGraphQL(
+      DELETE_PET,
+      { input: { id: String(id), forceDelete: true } },
+      { token },
+    );
+  } catch {
+    return { message: 'Could not delete the pet. Please try again.' };
+  }
+
+  // Removes it from Lost & Found and the pet page, and re-renders the dashboard.
+  updateTag(PETS_CACHE_TAG);
+
+  return {};
+}

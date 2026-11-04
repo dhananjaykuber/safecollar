@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { PawPrint, Pencil } from 'lucide-react';
+import { DeletePetButton } from '@/components/dashboard/delete-pet-button';
 import { MissingToggle } from '@/components/dashboard/missing-toggle';
 import { PetQrDialog } from '@/components/dashboard/pet-qr-dialog';
 import { buttonVariants } from '@/components/ui/button';
@@ -59,6 +60,7 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
             Edit
           </Link>
           <PetQrDialog pet={pet} />
+          <DeletePetButton pet={pet} />
         </div>
         <MissingToggle pet={pet} />
       </CardFooter>
