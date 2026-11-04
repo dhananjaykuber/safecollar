@@ -56,7 +56,7 @@ export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
         {showContacts && (
           <div className='flex flex-col gap-4 rounded-xl border bg-accent/50 p-4'>
             <div className='flex gap-3'>
-              <HeartHandshake className='mt-0.5 size-5 shrink-0 text-primary' />
+              <HeartHandshake className='mt-0.5 size-5 shrink-0 text-primary-strong' />
               {isMissing ? (
                 <div className='flex flex-col gap-1'>
                   <p className='font-medium'>Help {pet.title} get home</p>

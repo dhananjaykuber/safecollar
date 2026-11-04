@@ -43,7 +43,7 @@ export function HowItWorks() {
             className='relative flex flex-col items-center gap-3 rounded-3xl border bg-card p-6 text-center'
           >
             <div className='relative'>
-              <div className='flex size-14 items-center justify-center rounded-full bg-accent text-primary'>
+              <div className='flex size-14 items-center justify-center rounded-full bg-accent text-primary-strong'>
                 <Icon className='size-6' />
               </div>
               <span className='absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground'>

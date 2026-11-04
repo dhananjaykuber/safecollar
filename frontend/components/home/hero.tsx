@@ -12,13 +12,13 @@ export function Hero() {
 
       <div className='grid items-center gap-12 md:grid-cols-2'>
         <div className='flex flex-col gap-6'>
-          <span className='inline-flex w-fit items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-sm font-medium text-primary'>
+          <span className='inline-flex w-fit items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-sm font-medium text-primary-strong'>
             <Heart className='size-4 fill-current' />
             Every pet deserves a way home
           </span>
           <h1 className='text-4xl font-bold tracking-tight sm:text-5xl'>
             Lost a furry friend?{' '}
-            <span className='text-primary'>Let&apos;s find them.</span>
+            <span className='text-primary-strong'>Let&apos;s find them.</span>
           </h1>
           <p className='max-w-md text-lg text-muted-foreground'>
             Report a missing pet in one tap, and let neighbours who spot them
@@ -62,7 +62,7 @@ function PawIllustration() {
         Missing near you
       </div>
       <div className='absolute right-0 bottom-8 flex items-center gap-2 rounded-2xl bg-card px-3 py-2 text-sm shadow-lg'>
-        <MapPin className='size-4 text-primary' />
+        <MapPin className='size-4 text-primary-strong' />
         Last seen: MG Road
       </div>
     </div>
