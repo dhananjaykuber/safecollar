@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Reddit_Sans } from "next/font/google";
+import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
 const redditSans = Reddit_Sans({
@@ -14,8 +15,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${redditSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    // next-themes sets the theme class on <html> before React loads.
+    <html
+      lang="en"
+      className={`${redditSans.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-full flex flex-col">
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { Separator } from '@/components/ui/separator';
 import {
   SidebarInset,
@@ -19,6 +20,9 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <SidebarTrigger />
           <Separator orientation='vertical' className='h-4' />
           <span className='font-medium'>Dashboard</span>
+          <div className='ml-auto'>
+            <ThemeToggle />
+          </div>
         </header>
 
         {/* Reads cookies, so it renders at request time. */}
