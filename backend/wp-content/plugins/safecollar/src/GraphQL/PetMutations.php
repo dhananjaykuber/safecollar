@@ -89,7 +89,7 @@ class PetMutations {
 	 * Set the pet's featured image from `featuredImageId`.
 	 *
 	 * Only images the current user uploaded are accepted, so nobody can attach
-	 * someone else's photo. Admins can use any image.
+	 * someone else's photo. Admins can use any image. A replaced photo is deleted.
 	 *
 	 * @param int           $post_id          Post ID.
 	 * @param array         $input            Mutation input.
@@ -112,6 +112,8 @@ class PetMutations {
 			return;
 		}
 
+		$old_image_id = (int) get_post_thumbnail_id( $post_id );
+
 		set_post_thumbnail( $post_id, $image_id );
 
 		// Attach the image to the pet, so it no longer counts as unused (see MediaAccess).
@@ -122,6 +124,11 @@ class PetMutations {
 					'post_parent' => $post_id,
 				)
 			);
+		}
+
+		// The pet's photo was replaced: delete the old one if only this pet used it.
+		if ( $old_image_id && $old_image_id !== $image_id && wp_get_post_parent_id( $old_image_id ) === (int) $post_id ) {
+			wp_delete_attachment( $old_image_id, true );
 		}
 	}
 
