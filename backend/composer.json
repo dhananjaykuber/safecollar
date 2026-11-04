@@ -1,8 +1,24 @@
 {
     "name": "safecollar/backend",
-    "description": "SafeCollar WordPress site dependencies",
+    "description": "Third-party WordPress plugins for the SafeCollar backend. Run `composer install` in backend/; they install into wp-content/plugins.",
     "type": "project",
     "repositories": [
+        {
+            "_comment": "The plugin's git source has no vendor/ folder, so use the release zip, which includes it.",
+            "type": "package",
+            "package": {
+                "name": "wp-graphql/wp-graphql-jwt-authentication",
+                "version": "0.7.2",
+                "type": "wordpress-plugin",
+                "dist": {
+                    "type": "zip",
+                    "url": "https://github.com/wp-graphql/wp-graphql-jwt-authentication/releases/download/v0.7.2/wp-graphql-jwt-authentication.zip"
+                },
+                "require": {
+                    "composer/installers": "^2.3"
+                }
+            }
+        },
         {
             "type": "composer",
             "url": "https://wpackagist.org",
@@ -11,15 +27,16 @@
     ],
     "require": {
         "composer/installers": "^2.3",
-        "wpackagist-plugin/wp-graphql": "^2.26",
-        "wp-graphql/wp-graphql-jwt-authentication": "^0.7.2",
-        "wpackagist-plugin/advanced-custom-fields": "^6.8",
-        "wpackagist-plugin/wpgraphql-acf": "^3.0"
+        "wp-graphql/wp-graphql-jwt-authentication": "0.7.2",
+        "wpackagist-plugin/advanced-custom-fields": "6.8.10",
+        "wpackagist-plugin/wp-graphql": "2.26.0",
+        "wpackagist-plugin/wpgraphql-acf": "3.0.0"
     },
     "config": {
         "allow-plugins": {
             "composer/installers": true
-        }
+        },
+        "sort-packages": true
     },
     "extra": {
         "installer-paths": {
