@@ -1,5 +1,5 @@
-import { cacheLife } from 'next/cache';
-import { PETS_PER_PAGE } from '@/lib/constants';
+import { cacheLife, cacheTag } from 'next/cache';
+import { PETS_CACHE_TAG, PETS_PER_PAGE } from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
 import type { Pet, Term } from './types';
 
@@ -74,6 +74,7 @@ export const getPets = async (query: PetQuery = {}) => {
   'use cache';
   // Public list: cache it, but let new reports show up within minutes.
   cacheLife('minutes');
+  cacheTag(PETS_CACHE_TAG);
 
   const { page = 1, ...filters } = query;
 
@@ -122,6 +123,7 @@ const PET_QUERY = `
 export const getPetBySlug = async (slug: string) => {
   'use cache';
   cacheLife('minutes');
+  cacheTag(PETS_CACHE_TAG);
 
   const data = await wpGraphQL<{ pet: Pet | null }>(PET_QUERY, { slug });
 
