@@ -1,3 +1,4 @@
+import { HeartHandshake } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PetContacts } from '@/components/pets/pet-contacts';
@@ -44,7 +45,22 @@ export function PetDetails({ pet }: { pet: Pet }) {
           <Detail title='Medical notes'>{medicalNotes}</Detail>
         )}
 
-        {isMissing && <PetContacts details={pet.petDetails} />}
+        {isMissing && (
+          <div className='flex flex-col gap-4 rounded-xl border bg-accent/50 p-4'>
+            <div className='flex gap-3'>
+              <HeartHandshake className='mt-0.5 size-5 shrink-0 text-primary' />
+              <div className='flex flex-col gap-1'>
+                <p className='font-medium'>Help {pet.title} get home</p>
+                <p className='text-sm text-muted-foreground'>
+                  {pet.title}&apos;s family is looking for them. If you have
+                  seen {pet.title}, or think you might have, please call the
+                  owner. Even a quick sighting can help bring them home.
+                </p>
+              </div>
+            </div>
+            <PetContacts details={pet.petDetails} />
+          </div>
+        )}
       </div>
     </div>
   );
