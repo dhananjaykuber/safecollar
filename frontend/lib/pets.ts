@@ -178,6 +178,33 @@ export const getPetBySlug = async (slug: string) => {
   return data.pet;
 };
 
+const PET_SLUG_QUERY = `
+  query PetSlug($id: ID!) {
+    pet(id: $id, idType: DATABASE_ID) {
+      slug
+    }
+  }
+`;
+
+/**
+ * A pet's current slug from its database ID, or null if it doesn't exist.
+ * Used by the QR short link, which uses the ID because it never changes.
+ *
+ * @param id The pet's database ID.
+ */
+export const getPetSlug = async (id: number) => {
+  'use cache';
+  cacheLife('hours');
+  cacheTag(PETS_CACHE_TAG);
+
+  const data = await wpGraphQL<{ pet: { slug: string } | null }>(
+    PET_SLUG_QUERY,
+    { id },
+  );
+
+  return data.pet?.slug ?? null;
+};
+
 const OWN_PET_QUERY = `
   ${PET_FIELDS}
   query OwnPet($id: ID!) {

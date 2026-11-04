@@ -51,7 +51,7 @@ export default function PetPage({
       </Link>
 
       <Suspense fallback={<PetDetailsSkeleton />}>
-        <PetContent params={params} />
+        <PetContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
@@ -59,15 +59,18 @@ export default function PetPage({
 
 async function PetContent({
   params,
+  searchParams,
 }: {
   params: PageProps<'/pets/[slug]'>['params'];
+  searchParams: PageProps<'/pets/[slug]'>['searchParams'];
 }) {
-  const { slug } = await params;
+  const [{ slug }, { from }] = await Promise.all([params, searchParams]);
   const pet = await getPetBySlug(slug);
 
   if (!pet) {
     notFound();
   }
 
-  return <PetDetails pet={pet} />;
+  // Opened by scanning the pet's QR code (see app/p/[id]/route.ts).
+  return <PetDetails pet={pet} fromQr={from === 'qr'} />;
 }

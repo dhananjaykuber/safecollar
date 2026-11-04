@@ -6,9 +6,17 @@ import { PetMissingInfo } from '@/components/pets/pet-missing-info';
 import { PetPhoto } from '@/components/pets/pet-photo';
 import type { Pet } from '@/lib/types';
 
+type PetDetailsProps = {
+  pet: Pet;
+  /** Opened from the pet's QR code: show the contacts even if not missing. */
+  fromQr?: boolean;
+};
+
 /** Full pet profile: photo on the left, details on the right. */
-export function PetDetails({ pet }: { pet: Pet }) {
+export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
   const isMissing = pet.petStatus === 'missing';
+  // Contacts show for missing pets, or for a finder who scanned the QR code.
+  const showContacts = isMissing || fromQr;
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;
   const { distinctiveMarks, medicalNotes } = pet.petDetails;
@@ -45,18 +53,28 @@ export function PetDetails({ pet }: { pet: Pet }) {
           <Detail title='Medical notes'>{medicalNotes}</Detail>
         )}
 
-        {isMissing && (
+        {showContacts && (
           <div className='flex flex-col gap-4 rounded-xl border bg-accent/50 p-4'>
             <div className='flex gap-3'>
               <HeartHandshake className='mt-0.5 size-5 shrink-0 text-primary' />
-              <div className='flex flex-col gap-1'>
-                <p className='font-medium'>Help {pet.title} get home</p>
-                <p className='text-sm text-muted-foreground'>
-                  {pet.title}&apos;s family is looking for them. If you have
-                  seen {pet.title}, or think you might have, please call the
-                  owner. Even a quick sighting can help bring them home.
-                </p>
-              </div>
+              {isMissing ? (
+                <div className='flex flex-col gap-1'>
+                  <p className='font-medium'>Help {pet.title} get home</p>
+                  <p className='text-sm text-muted-foreground'>
+                    {pet.title}&apos;s family is looking for them. If you have
+                    seen {pet.title}, or think you might have, please call the
+                    owner. Even a quick sighting can help bring them home.
+                  </p>
+                </div>
+              ) : (
+                <div className='flex flex-col gap-1'>
+                  <p className='font-medium'>Found {pet.title}?</p>
+                  <p className='text-sm text-muted-foreground'>
+                    Thank you for scanning {pet.title}&apos;s tag. Please call
+                    the owner so they can come and pick {pet.title} up.
+                  </p>
+                </div>
+              )}
             </div>
             <PetContacts details={pet.petDetails} />
           </div>
