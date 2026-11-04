@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Pencil } from 'lucide-react';
+import { MissingToggle } from '@/components/dashboard/missing-toggle';
 import { PetCard } from '@/components/pets/pet-card';
 import { buttonVariants } from '@/components/ui/button';
 import type { Pet } from '@/lib/types';
@@ -13,7 +14,7 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
     <div className='flex flex-col gap-2'>
       <PetCard pet={pet} />
 
-      <div className='flex gap-2'>
+      <div className='flex items-center justify-between gap-2'>
         <Link
           href={`/dashboard/pets/${pet.databaseId}/edit`}
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -21,6 +22,7 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
           <Pencil />
           Edit
         </Link>
+        <MissingToggle pet={pet} />
       </div>
     </div>
   );
