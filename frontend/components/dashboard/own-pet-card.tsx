@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { PawPrint, Pencil } from 'lucide-react';
 import { MissingToggle } from '@/components/dashboard/missing-toggle';
+import { PetQrDialog } from '@/components/dashboard/pet-qr-dialog';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Pet } from '@/lib/types';
@@ -49,13 +50,16 @@ export function OwnPetCard({ pet }: { pet: Pet }) {
       </CardHeader>
 
       <CardFooter className='mt-auto justify-between gap-2'>
-        <Link
-          href={`/dashboard/pets/${pet.databaseId}/edit`}
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          <Pencil />
-          Edit
-        </Link>
+        <div className='flex gap-2'>
+          <Link
+            href={`/dashboard/pets/${pet.databaseId}/edit`}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <Pencil />
+            Edit
+          </Link>
+          <PetQrDialog pet={pet} />
+        </div>
         <MissingToggle pet={pet} />
       </CardFooter>
     </Card>

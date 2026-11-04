@@ -9,3 +9,10 @@ export const PETS_CACHE_TAG = 'pets';
 
 /** Terms fetched per request; WPGraphQL returns at most 100. */
 export const TERMS_PER_REQUEST = 100;
+
+/**
+ * Public address of the site, used in QR codes. Printed tags last for years,
+ * so this must be the real domain in production, not wherever the owner
+ * opened the dashboard.
+ */
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL;
