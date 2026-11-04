@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut, PawPrint, PlusCircle, User } from 'lucide-react';
+import { logout } from '@/app/(auth)/actions';
 import {
   Sidebar,
   SidebarContent,
@@ -46,8 +47,7 @@ export function DashboardSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            {/* TODO: log out. */}
-            <SidebarMenuButton>
+            <SidebarMenuButton onClick={() => logout()}>
               <LogOut />
               <span>Log out</span>
             </SidebarMenuButton>
