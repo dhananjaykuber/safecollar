@@ -28,9 +28,9 @@
     "require": {
         "composer/installers": "^2.3",
         "wp-graphql/wp-graphql-jwt-authentication": "0.7.2",
-        "wpackagist-plugin/advanced-custom-fields": "6.8.10",
-        "wpackagist-plugin/wp-graphql": "2.26.0",
-        "wpackagist-plugin/wpgraphql-acf": "3.0.0"
+        "wpackagist-plugin/advanced-custom-fields": "6.8.11",
+        "wpackagist-plugin/wp-graphql": "2.26.1",
+        "wpackagist-plugin/wpgraphql-acf": "3.1.0"
     },
     "config": {
         "allow-plugins": {

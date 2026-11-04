@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "0d3140155a330d4716986b795dec57c1",
+    "content-hash": "6bf45c2cea768e43fe96127f37fa5741",
     "packages": [
         {
             "name": "composer/installers",
@@ -166,15 +166,15 @@
         },
         {
             "name": "wpackagist-plugin/advanced-custom-fields",
-            "version": "6.8.10",
+            "version": "6.8.11",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/advanced-custom-fields/",
-                "reference": "tags/6.8.10"
+                "reference": "tags/6.8.11"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.10.zip"
+                "url": "https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.11.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
@@ -184,15 +184,15 @@
         },
         {
             "name": "wpackagist-plugin/wp-graphql",
-            "version": "2.26.0",
+            "version": "2.26.1",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wp-graphql/",
-                "reference": "tags/2.26.0"
+                "reference": "tags/2.26.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wp-graphql.2.26.0.zip"
+                "url": "https://downloads.wordpress.org/plugin/wp-graphql.2.26.1.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
@@ -202,15 +202,15 @@
         },
         {
             "name": "wpackagist-plugin/wpgraphql-acf",
-            "version": "3.0.0",
+            "version": "3.1.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wpgraphql-acf/",
-                "reference": "tags/3.0.0"
+                "reference": "tags/3.1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wpgraphql-acf.3.0.0.zip"
+                "url": "https://downloads.wordpress.org/plugin/wpgraphql-acf.3.1.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
