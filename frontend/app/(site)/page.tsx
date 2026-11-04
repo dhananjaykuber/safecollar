@@ -1,14 +1,17 @@
-import { getPets } from '@/lib/pets';
+import { Hero } from '@/components/home/hero';
+import { HowItWorks } from '@/components/home/how-it-works';
+import { PetStats } from '@/components/home/pet-stats';
+import { RecentMissing } from '@/components/home/recent-missing';
+import { RegisterCta } from '@/components/home/register-cta';
 
-export default async function Home() {
-  const { pets } = await getPets();
-
+export default function Home() {
   return (
-    <main className='flex flex-1 flex-col gap-4 p-6'>
-      <h1 className='text-3xl font-semibold'>SafeCollar</h1>
-      <pre className='overflow-auto rounded-md bg-muted p-4 text-sm'>
-        {JSON.stringify(pets, null, 2)}
-      </pre>
+    <main className='mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 pb-16'>
+      <Hero />
+      <RecentMissing />
+      <HowItWorks />
+      <PetStats />
+      <RegisterCta />
     </main>
   );
 }
