@@ -9,8 +9,10 @@ import { deleteMedia, uploadMedia } from '@/lib/media';
 import { getAuthToken } from '@/lib/session';
 import {
   editPetSchema,
+  missingSchema,
   petSchema,
   type EditPetInput,
+  type MissingInput,
 } from '@/lib/validations/pet';
 
 const CREATE_PET = `
@@ -165,4 +167,79 @@ export async function updatePet(
   updateTag(PETS_CACHE_TAG);
 
   redirect('/dashboard');
+}
+
+export type MissingState = {
+  errors?: Partial<Record<keyof MissingInput, string[]>>;
+  message?: string;
+};
+
+/**
+ * Marks a pet as missing with when and where it was last seen.
+ *
+ * @param id The pet's database ID.
+ * @param input Missing since (ISO date), last seen location and reward.
+ * @returns Field errors or a message on failure; empty on success.
+ */
+export async function reportMissing(
+  id: number,
+  input: MissingInput,
+): Promise<MissingState> {
+  const parsed = missingSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  return setStatus(id, 'missing', parsed.data);
+}
+
+/**
+ * Marks a pet as found and clears its missing details.
+ *
+ * @param id The pet's database ID.
+ * @returns A message on failure; empty on success.
+ */
+export async function markFound(id: number): Promise<MissingState> {
+  return setStatus(id, 'found', {
+    missingSince: '',
+    lastSeenLocation: '',
+    reward: '',
+  });
+}
+
+/**
+ * Sets a pet's status and missing details, then refreshes the pet pages.
+ */
+async function setStatus(
+  id: number,
+  status: 'missing' | 'found',
+  details: MissingInput,
+): Promise<MissingState> {
+  const token = await getAuthToken();
+
+  if (!token) {
+    redirect('/login');
+  }
+
+  try {
+    await wpGraphQL(
+      UPDATE_PET,
+      {
+        input: {
+          id: String(id),
+          petStatuses: { append: false, nodes: [{ slug: status }] },
+          petDetails: details,
+        },
+      },
+      { token },
+    );
+  } catch {
+    return { message: 'Could not update the pet. Please try again.' };
+  }
+
+  // Refreshes Lost & Found and the pet page, and re-renders the dashboard.
+  updateTag(PETS_CACHE_TAG);
+
+  return {};
 }
