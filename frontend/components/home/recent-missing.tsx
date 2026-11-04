@@ -5,7 +5,7 @@ import { PetCard } from '@/components/pets/pet-card';
 import { buttonVariants } from '@/components/ui/button';
 import { getPets } from '@/lib/pets';
 
-const SHOWN = 6;
+const SHOWN = 8;
 
 /** The most recently reported missing pets, with a link to all of them. */
 export async function RecentMissing() {
@@ -34,7 +34,7 @@ export async function RecentMissing() {
           No pets are missing right now. 🎉
         </p>
       ) : (
-        <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+        <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-4'>
           {pets.slice(0, SHOWN).map((pet) => (
             <PetCard key={pet.id} pet={pet} />
           ))}
