@@ -14,8 +14,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
+type UserMenuProps = {
+  email: string;
+  /** The user's name, if they've set one on their profile. */
+  name?: string;
+};
+
 /** Profile avatar that opens a menu with the dashboard link and log out. */
-export function UserMenu({ email }: { email: string }) {
+export function UserMenu({ email, name }: UserMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -23,13 +29,18 @@ export function UserMenu({ email }: { email: string }) {
         className='rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
       >
         <Avatar>
-          <AvatarFallback>{email[0]?.toUpperCase()}</AvatarFallback>
+          <AvatarFallback>{(name || email)[0]?.toUpperCase()}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align='end' className='w-56'>
         <DropdownMenuGroup>
-          <DropdownMenuLabel className='truncate'>{email}</DropdownMenuLabel>
+          <DropdownMenuLabel className='flex flex-col'>
+            {name && (
+              <span className='truncate text-sm text-foreground'>{name}</span>
+            )}
+            <span className='truncate'>{email}</span>
+          </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href='/dashboard' />}>

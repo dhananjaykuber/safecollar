@@ -42,7 +42,8 @@ async function Account() {
   const user = await getCurrentUser();
 
   if (user) {
-    return <UserMenu email={user.email} />;
+    const name = [user.firstName, user.lastName].filter(Boolean).join(' ');
+    return <UserMenu email={user.email} name={name} />;
   }
 
   return (

@@ -43,15 +43,22 @@ export async function getAuthToken(): Promise<string | undefined> {
 const VIEWER = `
   query Viewer {
     viewer {
+      id
       databaseId
       email
+      firstName
+      lastName
     }
   }
 `;
 
 export type CurrentUser = {
+  /** GraphQL ID, used by updateUser. */
+  id: string;
   databaseId: number;
   email: string;
+  firstName: string | null;
+  lastName: string | null;
 };
 
 /**
