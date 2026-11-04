@@ -19,19 +19,27 @@ export async function generateMetadata({
   const { slug } = await params;
   const pet = await getPetBySlug(slug);
 
+  // Pet pages can show owners' phone numbers, so keep them out of search
+  // results. Sharing links (e.g. on WhatsApp) still works.
+  const robots = { index: false, follow: false };
+
   if (!pet) {
-    return {};
+    return { robots };
   }
 
   const image = pet.featuredImage?.node.sourceUrl;
 
   return {
     title: `${pet.title} | SafeCollar`,
+    robots,
     openGraph: image ? { images: [image] } : undefined,
   };
 }
 
-export default function PetPage({ params }: PageProps<'/pets/[slug]'>) {
+export default function PetPage({
+  params,
+  searchParams,
+}: PageProps<'/pets/[slug]'>) {
   return (
     <main className='mx-auto flex w-full max-w-5xl flex-col gap-6 p-6'>
       <Link
