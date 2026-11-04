@@ -95,6 +95,49 @@ export const getPets = async (query: PetQuery = {}) => {
   return { pets: data.pets.nodes, total: data.pets.pageInfo.total ?? 0 };
 };
 
+// Asks for one pet per list; only the totals are used.
+const PET_COUNTS_QUERY = `
+  query PetCounts {
+    missing: pets(first: 1, where: { petStatus: "missing" }) {
+      pageInfo {
+        total
+      }
+    }
+    found: pets(first: 1, where: { petStatus: "found" }) {
+      pageInfo {
+        total
+      }
+    }
+    all: pets(first: 1) {
+      pageInfo {
+        total
+      }
+    }
+  }
+`;
+
+type CountKey = 'missing' | 'found' | 'all';
+
+/**
+ * How many pets are missing, found and registered in total.
+ */
+export const getPetCounts = async () => {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(PETS_CACHE_TAG);
+
+  const data =
+    await wpGraphQL<Record<CountKey, { pageInfo: { total: number | null } }>>(
+      PET_COUNTS_QUERY,
+    );
+
+  return {
+    missing: data.missing.pageInfo.total ?? 0,
+    found: data.found.pageInfo.total ?? 0,
+    all: data.all.pageInfo.total ?? 0,
+  };
+};
+
 /**
  * One page of the user's own pets, all statuses, plus their total count.
  * Not cached: the dashboard is private and should show new pets straight away.
