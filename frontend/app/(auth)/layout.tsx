@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
+import { SiteFooter } from '@/components/layout/site-footer';
 import { SiteHeader } from '@/components/layout/site-header';
 import { getCurrentUser } from '@/lib/session';
 
@@ -15,6 +16,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <RedirectIfLoggedIn>{children}</RedirectIfLoggedIn>
       </Suspense>
+      <SiteFooter />
     </>
   );
 }
