@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { Plus } from 'lucide-react';
-import { PetCard } from '@/components/pets/pet-card';
+import { OwnPetCard } from '@/components/dashboard/own-pet-card';
 import { PetPagination } from '@/components/pets/pet-pagination';
 import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -82,7 +82,7 @@ async function OwnPets({
       ) : (
         <div className='grid gap-6 sm:grid-cols-2 xl:grid-cols-3'>
           {pets.map((pet) => (
-            <PetCard key={pet.id} pet={pet} />
+            <OwnPetCard key={pet.id} pet={pet} />
           ))}
         </div>
       )}

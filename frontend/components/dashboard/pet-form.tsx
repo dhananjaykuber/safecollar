@@ -3,9 +3,17 @@
 import { startTransition, useActionState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createPet, type PetState } from '@/app/dashboard/pets/actions';
-import { petSchema, type PetInput } from '@/lib/validations/pet';
-import type { Term } from '@/lib/types';
+import {
+  createPet,
+  updatePet,
+  type PetState,
+} from '@/app/dashboard/pets/actions';
+import {
+  editPetSchema,
+  petSchema,
+  type EditPetInput,
+} from '@/lib/validations/pet';
+import type { Pet, Term } from '@/lib/types';
 import { FormField } from '@/components/form/form-field';
 import { ImageInput } from '@/components/form/image-input';
 import { TermSelect } from '@/components/form/term-select';
@@ -14,30 +22,37 @@ import { Textarea } from '@/components/ui/textarea';
 
 const initialState: PetState = {};
 
-type AddPetFormProps = {
+type PetFormProps = {
   species: Term[];
   breeds: Term[];
+  /** The pet to edit. Without it, the form adds a new pet. */
+  pet?: Pet;
 };
 
-export function AddPetForm({ species, breeds }: AddPetFormProps) {
-  const [state, formAction, pending] = useActionState(createPet, initialState);
+/** Form to add a pet, or to edit one when `pet` is given. */
+export function PetForm({ species, breeds, pet }: PetFormProps) {
+  const [state, formAction, pending] = useActionState(
+    pet ? updatePet.bind(null, pet.databaseId) : createPet,
+    initialState,
+  );
 
-  const { control, handleSubmit } = useForm<PetInput>({
-    resolver: zodResolver(petSchema),
+  const { control, handleSubmit } = useForm<EditPetInput>({
+    // A new pet needs a photo; when editing, an empty photo keeps the current one.
+    resolver: zodResolver(pet ? editPetSchema : petSchema),
     defaultValues: {
-      name: '',
-      species: '',
-      breed: '',
+      name: pet?.title ?? '',
+      species: pet?.species ?? '',
+      breed: pet?.breed ?? '',
       photo: undefined,
-      distinctiveMarks: '',
-      medicalNotes: '',
-      emergencyContact: '',
-      secondaryContact: '',
+      distinctiveMarks: pet?.petDetails.distinctiveMarks ?? '',
+      medicalNotes: pet?.petDetails.medicalNotes ?? '',
+      emergencyContact: pet?.petDetails.emergencyContact ?? '',
+      secondaryContact: pet?.petDetails.secondaryContact ?? '',
     },
   });
 
   // Runs only after client-side validation passes.
-  const onSubmit = (values: PetInput) => {
+  const onSubmit = (values: EditPetInput) => {
     startTransition(() => formAction(values));
   };
 
@@ -57,7 +72,13 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
           label='Species'
           serverError={state.errors?.species?.[0]}
         >
-          {(field) => <TermSelect field={field} terms={species} placeholder='Select species' />}
+          {(field) => (
+            <TermSelect
+              field={field}
+              terms={species}
+              placeholder='Select species'
+            />
+          )}
         </FormField>
 
         <FormField
@@ -66,17 +87,28 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
           label='Breed (optional)'
           serverError={state.errors?.breed?.[0]}
         >
-          {(field) => <TermSelect field={field} terms={breeds} placeholder='Select breed' />}
+          {(field) => (
+            <TermSelect
+              field={field}
+              terms={breeds}
+              placeholder='Select breed'
+            />
+          )}
         </FormField>
       </div>
 
       <FormField
         control={control}
         name='photo'
-        label='Photo'
+        label={pet ? 'Photo (leave empty to keep the current one)' : 'Photo'}
         serverError={state.errors?.photo?.[0]}
       >
-        {(field) => <ImageInput field={field} />}
+        {(field) => (
+          <ImageInput
+            field={field}
+            currentImage={pet?.featuredImage?.node.sourceUrl}
+          />
+        )}
       </FormField>
 
       <FormField
@@ -85,7 +117,9 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
         label='Distinctive marks'
         serverError={state.errors?.distinctiveMarks?.[0]}
       >
-        {(field) => <Textarea {...field} placeholder='e.g. white patch on left ear' />}
+        {(field) => (
+          <Textarea {...field} placeholder='e.g. white patch on left ear' />
+        )}
       </FormField>
 
       <FormField
@@ -94,7 +128,12 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
         label='Medical notes'
         serverError={state.errors?.medicalNotes?.[0]}
       >
-        {(field) => <Textarea {...field} placeholder='Allergies, medication, conditions…' />}
+        {(field) => (
+          <Textarea
+            {...field}
+            placeholder='Allergies, medication, conditions…'
+          />
+        )}
       </FormField>
 
       <div className='grid gap-4 sm:grid-cols-2'>
@@ -120,7 +159,13 @@ export function AddPetForm({ species, breeds }: AddPetFormProps) {
       )}
 
       <Button type='submit' disabled={pending} className='self-start'>
-        {pending ? 'Adding pet…' : 'Add pet'}
+        {pet
+          ? pending
+            ? 'Saving…'
+            : 'Save changes'
+          : pending
+            ? 'Adding pet…'
+            : 'Add pet'}
       </Button>
     </form>
   );

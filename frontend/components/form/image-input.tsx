@@ -14,10 +14,12 @@ type ImageInputProps = {
     ref: Ref<HTMLInputElement>;
     'aria-invalid': boolean;
   };
+  /** URL of the current image, shown until a new file is picked. */
+  currentImage?: string;
 };
 
-/** A file input for one image, with a preview of the chosen file. */
-export function ImageInput({ field }: ImageInputProps) {
+/** A file input for one image, with a preview of the chosen or current image. */
+export function ImageInput({ field, currentImage }: ImageInputProps) {
   const { value, onChange, ...props } = field;
   const [preview, setPreview] = useState<string>();
 
@@ -33,13 +35,15 @@ export function ImageInput({ field }: ImageInputProps) {
     onChange(file);
   };
 
+  const shown = value && preview ? preview : currentImage;
+
   return (
     <div className='flex flex-col gap-3'>
-      {value && preview && (
-        // eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimisable
+      {shown && (
+        // eslint-disable-next-line @next/next/no-img-element -- small preview, not worth optimising
         <img
-          src={preview}
-          alt='Selected photo'
+          src={shown}
+          alt={value ? 'Selected photo' : 'Current photo'}
           className='aspect-square w-32 rounded-lg border object-cover'
         />
       )}

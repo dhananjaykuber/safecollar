@@ -7,6 +7,7 @@ import type { Pet, Term } from './types';
 const PET_FIELDS = `
   fragment PetFields on Pet {
     id
+    databaseId
     title
     slug
     petStatus
@@ -126,6 +127,46 @@ export const getPetBySlug = async (slug: string) => {
   cacheTag(PETS_CACHE_TAG);
 
   const data = await wpGraphQL<{ pet: Pet | null }>(PET_QUERY, { slug });
+
+  return data.pet;
+};
+
+const OWN_PET_QUERY = `
+  ${PET_FIELDS}
+  query OwnPet($id: ID!) {
+    pet(id: $id, idType: DATABASE_ID) {
+      ...PetFields
+      author {
+        node {
+          databaseId
+        }
+      }
+    }
+  }
+`;
+
+type OwnPetResponse = {
+  pet: (Pet & { author: { node: { databaseId: number } } | null }) | null;
+};
+
+/**
+ * A pet owned by the user, for editing. Null when it doesn't exist or
+ * belongs to someone else. Not cached, so the form shows the latest values.
+ *
+ * @param token The user's auth token.
+ * @param userId The user's database ID.
+ * @param id The pet's database ID.
+ */
+export const getOwnPet = async (token: string, userId: number, id: number) => {
+  const data = await wpGraphQL<OwnPetResponse>(
+    OWN_PET_QUERY,
+    { id },
+    { token },
+  );
+
+  if (data.pet?.author?.node.databaseId !== userId) {
+    return null;
+  }
 
   return data.pet;
 };

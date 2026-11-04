@@ -9,6 +9,7 @@ type TermNodes = {
 
 export type Pet = {
   id: string;
+  databaseId: number;
   title: string;
   slug: string;
   petStatus: string | null;

@@ -1,11 +1,17 @@
 'use server';
 
+import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { PETS_CACHE_TAG } from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
 import { deleteMedia, uploadMedia } from '@/lib/media';
 import { getAuthToken } from '@/lib/session';
-import { petSchema, type PetInput } from '@/lib/validations/pet';
+import {
+  editPetSchema,
+  petSchema,
+  type EditPetInput,
+} from '@/lib/validations/pet';
 
 const CREATE_PET = `
   mutation CreatePet($input: CreatePetInput!) {
@@ -17,8 +23,18 @@ const CREATE_PET = `
   }
 `;
 
+const UPDATE_PET = `
+  mutation UpdatePet($input: UpdatePetInput!) {
+    updatePet(input: $input) {
+      pet {
+        id
+      }
+    }
+  }
+`;
+
 export type PetState = {
-  errors?: Partial<Record<keyof PetInput, string[]>>;
+  errors?: Partial<Record<keyof EditPetInput, string[]>>;
   message?: string;
 };
 
@@ -32,7 +48,7 @@ export type PetState = {
  */
 export async function createPet(
   _prevState: PetState,
-  input: PetInput,
+  input: EditPetInput,
 ): Promise<PetState> {
   const parsed = petSchema.safeParse(input);
 
@@ -77,6 +93,76 @@ export async function createPet(
     return { message: 'Could not add pet. Please try again.' };
   }
 
+  // Show the new pet on Lost & Found straight away.
+  updateTag(PETS_CACHE_TAG);
+
   // Outside try/catch: redirect() works by throwing.
+  redirect('/dashboard');
+}
+
+/**
+ * Updates a pet owned by the logged-in user and redirects to the dashboard.
+ * A new photo replaces the old one (WordPress deletes the old file);
+ * without one, the current photo is kept.
+ *
+ * @param id The pet's database ID.
+ * @param _prevState The previous state of the pet form.
+ * @param input The pet details from the form.
+ * @returns The new state of the pet form, including any errors or messages.
+ */
+export async function updatePet(
+  id: number,
+  _prevState: PetState,
+  input: EditPetInput,
+): Promise<PetState> {
+  const parsed = editPetSchema.safeParse(input);
+
+  if (!parsed.success) {
+    return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  const token = await getAuthToken();
+
+  if (!token) {
+    redirect('/login');
+  }
+
+  const { name, species, breed, photo, ...petDetails } = parsed.data;
+
+  let featuredImageId: number | undefined;
+
+  if (photo) {
+    try {
+      featuredImageId = await uploadMedia(photo, token);
+    } catch {
+      return { message: 'Could not upload photo. Please try again.' };
+    }
+  }
+
+  try {
+    await wpGraphQL(
+      UPDATE_PET,
+      {
+        input: {
+          id: String(id),
+          title: name,
+          // append: false replaces the term; an empty list removes the breed.
+          allSpecies: { append: false, nodes: [{ slug: species }] },
+          breeds: { append: false, nodes: breed ? [{ slug: breed }] : [] },
+          featuredImageId,
+          petDetails,
+        },
+      },
+      { token },
+    );
+  } catch {
+    if (featuredImageId) {
+      await deleteMedia(featuredImageId, token).catch(() => {});
+    }
+    return { message: 'Could not save changes. Please try again.' };
+  }
+
+  updateTag(PETS_CACHE_TAG);
+
   redirect('/dashboard');
 }

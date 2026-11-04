@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { AddPetForm } from '@/components/dashboard/add-pet-form';
+import { PetForm } from '@/components/dashboard/pet-form';
 import { getPetTerms } from '@/lib/pets';
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default async function AddPetPage() {
         </p>
       </div>
 
-      <AddPetForm species={species} breeds={breeds} />
+      <PetForm species={species} breeds={breeds} />
     </div>
   );
 }
