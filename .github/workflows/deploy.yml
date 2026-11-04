@@ -1,0 +1,143 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer push waits instead of cancelling a running deploy.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  FRONTEND_IMAGE: safecollar-frontend:latest
+  FRONTEND_DIR: /srv/sites/safecollar
+  BACKEND_DIR: /srv/sites/safecollar-backend
+
+jobs:
+  # Deploy only the parts that changed (both when started by hand).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.backend == 'true' }}
+      frontend: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.frontend == 'true' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            backend:
+              - "backend/composer.json"
+              - "backend/composer.lock"
+              - "backend/wp-content/plugins/**"
+              - "backend/docker-compose.yml"
+              - "backend/docker/**"
+            frontend:
+              - "frontend/**"
+
+  # Runs first so the frontend build sees any GraphQL schema changes from the same push.
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    environment: Production
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Set up PHP and Composer
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer:v2
+          coverage: none
+
+      # Third-party plugins aren't in git; this installs the exact versions from composer.lock
+      # into wp-content/plugins next to the safecollar plugin, ready to sync.
+      - name: Install plugins
+        run: composer install --no-dev --no-interaction --prefer-dist
+
+      - name: Sync plugins and server config
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "mkdir -p $BACKEND_DIR/wp-content/plugins"
+          # --delete only inside plugins/, so uploads and themes on the server are never touched
+          rsync -rlz --delete --chmod=D755,F644 \
+            wp-content/plugins/ "$SSH_USER@$SSH_HOST:$BACKEND_DIR/wp-content/plugins/"
+          rsync -rlz --chmod=D755,F644 \
+            docker-compose.yml docker "$SSH_USER@$SSH_HOST:$BACKEND_DIR/"
+
+      - name: Start or update WordPress
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          # Pull first: the WordPress images are rebuilt for PHP security fixes under the same tag.
+          # Not the database: MariaDB upgrades should be deliberate.
+          ssh "$SSH_USER@$SSH_HOST" "cd $BACKEND_DIR && docker compose --profile cli pull --quiet wordpress cli && docker compose up -d && docker image prune -f"
+
+  frontend:
+    needs: [changes, backend]
+    # Still runs when the backend job was skipped, but not when it failed.
+    if: ${{ !cancelled() && needs.changes.outputs.frontend == 'true' && needs.backend.result != 'failure' }}
+    runs-on: ubuntu-latest
+    environment: Production
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      # Built here, not on the server, so the server never runs a build.
+      - name: Build image
+        env:
+          GRAPHQL_URL: ${{ secrets.GRAPHQL_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL }}
+        run: |
+          docker build -t "$FRONTEND_IMAGE" \
+            --build-arg GRAPHQL_URL \
+            --build-arg NEXT_PUBLIC_SITE_URL \
+            .
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Send image and compose file to the server
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          docker save "$FRONTEND_IMAGE" | gzip | ssh "$SSH_USER@$SSH_HOST" 'gunzip | docker load'
+          ssh "$SSH_USER@$SSH_HOST" "mkdir -p $FRONTEND_DIR"
+          scp docker-compose.yml "$SSH_USER@$SSH_HOST:$FRONTEND_DIR/docker-compose.yml"
+
+      - name: Restart the site
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh "$SSH_USER@$SSH_HOST" "cd $FRONTEND_DIR && docker compose up -d && docker image prune -f"
