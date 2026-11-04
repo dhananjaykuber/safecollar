@@ -6,3 +6,6 @@ export const ADD_PET_HREF = '/dashboard/pets/new';
 
 /** Cache tag for public pet data (Lost & Found and pet pages). */
 export const PETS_CACHE_TAG = 'pets';
+
+/** Terms fetched per request; WPGraphQL returns at most 100. */
+export const TERMS_PER_REQUEST = 100;

@@ -1,5 +1,9 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { PETS_CACHE_TAG, PETS_PER_PAGE } from '@/lib/constants';
+import {
+  PETS_CACHE_TAG,
+  PETS_PER_PAGE,
+  TERMS_PER_REQUEST,
+} from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
 import type { Pet, Term } from './types';
 
@@ -171,15 +175,16 @@ export const getOwnPet = async (token: string, userId: number, id: number) => {
   return data.pet;
 };
 
-const PET_TERMS_QUERY = `
-  query PetTerms {
-    allSpecies(first: 100) {
-      nodes {
-        name
-        slug
+type TermField = 'allSpecies' | 'breeds';
+
+/** GraphQL query for one page of a taxonomy's terms. */
+const termsQuery = (field: TermField) => `
+  query Terms($first: Int!, $after: String) {
+    ${field}(first: $first, after: $after) {
+      pageInfo {
+        hasNextPage
+        endCursor
       }
-    }
-    breeds(first: 100) {
       nodes {
         name
         slug
@@ -188,17 +193,44 @@ const PET_TERMS_QUERY = `
   }
 `;
 
-type PetTermsResponse = {
-  allSpecies: { nodes: Term[] };
-  breeds: { nodes: Term[] };
+type TermsPage = {
+  pageInfo: { hasNextPage: boolean; endCursor: string | null };
+  nodes: Term[];
 };
+
+/**
+ * All terms of a taxonomy, fetched page by page until there are no more.
+ *
+ * @param field The GraphQL field for the taxonomy.
+ */
+async function getAllTerms(field: TermField): Promise<Term[]> {
+  const query = termsQuery(field);
+  const terms: Term[] = [];
+  let after: string | null = null;
+
+  do {
+    const data: Record<TermField, TermsPage> = await wpGraphQL(query, {
+      first: TERMS_PER_REQUEST,
+      after,
+    });
+    const page = data[field];
+
+    terms.push(...page.nodes);
+    after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+  } while (after);
+
+  return terms;
+}
 
 export const getPetTerms = async () => {
   'use cache';
   // Terms are added in WP admin and rarely change.
   cacheLife('hours');
 
-  const data = await wpGraphQL<PetTermsResponse>(PET_TERMS_QUERY);
+  const [species, breeds] = await Promise.all([
+    getAllTerms('allSpecies'),
+    getAllTerms('breeds'),
+  ]);
 
-  return { species: data.allSpecies.nodes, breeds: data.breeds.nodes };
+  return { species, breeds };
 };
