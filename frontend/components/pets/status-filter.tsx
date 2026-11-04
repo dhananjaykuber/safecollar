@@ -16,7 +16,7 @@ export function StatusFilter({ value, onChange }: StatusFilterProps) {
       value={value}
       onValueChange={(status) => onChange(status as PetStatus)}
       aria-label='Filter by status'
-      className='flex w-auto gap-6'
+      className='grid gap-2'
     >
       {STATUSES.map((status) => (
         <Label key={status.value} className='cursor-pointer gap-2'>

@@ -43,7 +43,7 @@ export function TermFilter({
       <ComboboxInput
         placeholder={placeholder}
         showClear={!!selected}
-        className='w-full sm:w-56'
+        className='w-full'
       />
       <ComboboxContent>
         <ComboboxEmpty>No results.</ComboboxEmpty>

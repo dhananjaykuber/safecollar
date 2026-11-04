@@ -72,48 +72,54 @@ async function PetResults({
   const isFiltered = !!(filters.species || filters.breed);
 
   return (
-    <>
-      <PetFilters
-        filters={filters}
-        species={terms.species}
-        breeds={terms.breeds}
-      />
+    <div className='grid items-start gap-8 lg:grid-cols-[16rem_1fr]'>
+      {/* Sticks below the header while the cards scroll. */}
+      <aside className='lg:sticky lg:top-24'>
+        <PetFilters
+          filters={filters}
+          species={terms.species}
+          breeds={terms.breeds}
+        />
+      </aside>
 
-      {pets.length === 0 ? (
-        <p className='py-12 text-center text-muted-foreground'>
-          {isFiltered
-            ? 'No pets match these filters.'
-            : EMPTY_MESSAGES[filters.status]}
+      <div className='flex flex-col gap-6'>
+        <p className='text-sm text-muted-foreground'>
+          {total} {total === 1 ? 'pet' : 'pets'}
         </p>
-      ) : (
-        <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
-          {pets.map((pet) => (
-            <PetCard key={pet.id} pet={pet} />
-          ))}
-        </div>
-      )}
 
-      <PetPagination
-        page={page}
-        totalPages={totalPages}
-        pageHref={(p) => filtersHref(filters, p)}
-      />
-    </>
+        {pets.length === 0 ? (
+          <p className='rounded-3xl border border-dashed py-16 text-center text-muted-foreground'>
+            {isFiltered
+              ? 'No pets match these filters.'
+              : EMPTY_MESSAGES[filters.status]}
+          </p>
+        ) : (
+          <div className='grid gap-6 sm:grid-cols-2 xl:grid-cols-3'>
+            {pets.map((pet) => (
+              <PetCard key={pet.id} pet={pet} />
+            ))}
+          </div>
+        )}
+
+        <PetPagination
+          page={page}
+          totalPages={totalPages}
+          pageHref={(p) => filtersHref(filters, p)}
+        />
+      </div>
+    </div>
   );
 }
 
 function PetGridSkeleton() {
   return (
-    <>
-      <div className='flex flex-col gap-4 sm:flex-row sm:justify-between'>
-        <Skeleton className='h-7 w-40' />
-        <Skeleton className='h-8 w-full sm:w-md' />
-      </div>
-      <div className='grid gap-6 sm:grid-cols-2 lg:grid-cols-3'>
+    <div className='grid items-start gap-8 lg:grid-cols-[16rem_1fr]'>
+      <Skeleton className='h-72 rounded-xl' />
+      <div className='grid gap-6 sm:grid-cols-2 xl:grid-cols-3'>
         {Array.from({ length: 3 }, (_, i) => (
           <Skeleton key={i} className='aspect-4/3 rounded-xl' />
         ))}
       </div>
-    </>
+    </div>
   );
 }
