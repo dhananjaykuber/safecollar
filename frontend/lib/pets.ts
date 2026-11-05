@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import {
+  PET_TERMS_CACHE_TAG,
   PETS_CACHE_TAG,
   PETS_PER_PAGE,
   TERMS_PER_REQUEST,
@@ -296,8 +297,10 @@ async function getAllTerms(field: TermField): Promise<Term[]> {
 
 export const getPetTerms = async () => {
   'use cache';
-  // Terms are added in WP admin and rarely change.
+  // Terms are added in WP admin and rarely change; WordPress clears this
+  // cache when they do (see app/api/revalidate).
   cacheLife('hours');
+  cacheTag(PET_TERMS_CACHE_TAG);
 
   const [species, breeds] = await Promise.all([
     getAllTerms('allSpecies'),
