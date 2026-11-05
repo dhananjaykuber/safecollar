@@ -1,10 +1,18 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
-import { PET_TERMS_CACHE_TAG, PETS_CACHE_TAG } from '@/lib/constants';
+import { PET_LISTS_CACHE_TAG, PET_TERMS_CACHE_TAG } from '@/lib/constants';
 
-// Only these caches can be cleared from outside.
-const ALLOWED_TAGS = [PETS_CACHE_TAG, PET_TERMS_CACHE_TAG];
+// Only these caches can be cleared from outside: the lists, the terms, and
+// one pet's own data (pet-id:12).
+const ALLOWED_TAGS = [PET_LISTS_CACHE_TAG, PET_TERMS_CACHE_TAG];
+
+function isAllowedTag(tag: unknown): tag is string {
+  return (
+    typeof tag === 'string' &&
+    (ALLOWED_TAGS.includes(tag) || /^pet-id:\d+$/.test(tag))
+  );
+}
 
 /** Compares secrets in constant time, so timing can't reveal the secret. */
 function isSecretValid(given: string | null): boolean {
@@ -23,7 +31,7 @@ function isSecretValid(given: string | null): boolean {
 /**
  * Clears cached pet data when it changes in WordPress (e.g. edited in
  * wp-admin). WordPress calls this with the secret and the tags to clear:
- * POST { "tags": ["pets"] } with an X-Revalidate-Secret header.
+ * POST { "tags": ["pet-id:12", "pet-lists"] } with an X-Revalidate-Secret header.
  */
 export async function POST(request: NextRequest) {
   if (!isSecretValid(request.headers.get('x-revalidate-secret'))) {
@@ -32,10 +40,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json().catch(() => null);
   const tags: unknown[] = Array.isArray(body?.tags) ? body.tags : [];
-  const valid = tags.filter(
-    (tag): tag is string =>
-      typeof tag === 'string' && ALLOWED_TAGS.includes(tag),
-  );
+  const valid = tags.filter(isAllowedTag);
 
   for (const tag of valid) {
     // expire: 0 so the next visitor sees the change, not one stale view.

@@ -4,8 +4,11 @@ export const PETS_PER_PAGE = 12;
 /** The dashboard page for adding a pet. */
 export const ADD_PET_HREF = '/dashboard/pets/new';
 
-/** Cache tag for public pet data (Lost & Found and pet pages). */
-export const PETS_CACHE_TAG = 'pets';
+/** Cache tag for pet lists and counts (Lost & Found, homepage). */
+export const PET_LISTS_CACHE_TAG = 'pet-lists';
+
+/** Cache tag for one pet's own data (its page, its QR lookup). */
+export const petCacheTag = (id: number) => `pet-id:${id}`;
 
 /** Cache tag for the species and breed lists. */
 export const PET_TERMS_CACHE_TAG = 'pet-terms';

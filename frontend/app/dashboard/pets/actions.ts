@@ -3,7 +3,7 @@
 import { updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { PETS_CACHE_TAG } from '@/lib/constants';
+import { PET_LISTS_CACHE_TAG, petCacheTag } from '@/lib/constants';
 import type { PetStatusSlug } from '@/lib/pet-status';
 import { wpGraphQL } from '@/lib/graphql';
 import { deleteMedia, uploadMedia } from '@/lib/media';
@@ -100,7 +100,7 @@ export async function createPet(
   }
 
   // Show the new pet on Lost & Found straight away.
-  updateTag(PETS_CACHE_TAG);
+  updateTag(PET_LISTS_CACHE_TAG);
 
   // Outside try/catch: redirect() works by throwing.
   redirect('/dashboard');
@@ -184,7 +184,8 @@ export async function updatePet(
     return { message: 'Could not save changes. Please try again.' };
   }
 
-  updateTag(PETS_CACHE_TAG);
+  updateTag(petCacheTag(id));
+  updateTag(PET_LISTS_CACHE_TAG);
 
   redirect('/dashboard');
 }
@@ -258,8 +259,9 @@ async function setStatus(
     return { message: 'Could not update the pet. Please try again.' };
   }
 
-  // Refreshes Lost & Found and the pet page, and re-renders the dashboard.
-  updateTag(PETS_CACHE_TAG);
+  // Refreshes the pet page and Lost & Found, and re-renders the dashboard.
+  updateTag(petCacheTag(id));
+  updateTag(PET_LISTS_CACHE_TAG);
 
   return {};
 }
@@ -297,7 +299,8 @@ export async function deletePet(id: number): Promise<{ message?: string }> {
   }
 
   // Removes it from Lost & Found and the pet page, and re-renders the dashboard.
-  updateTag(PETS_CACHE_TAG);
+  updateTag(petCacheTag(id));
+  updateTag(PET_LISTS_CACHE_TAG);
 
   return {};
 }
@@ -384,7 +387,7 @@ export async function reportFound(
   }
 
   // Show it on Lost & Found straight away.
-  updateTag(PETS_CACHE_TAG);
+  updateTag(PET_LISTS_CACHE_TAG);
 
   redirect('/dashboard');
 }

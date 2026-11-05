@@ -1,9 +1,10 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import {
+  PET_LISTS_CACHE_TAG,
   PET_TERMS_CACHE_TAG,
-  PETS_CACHE_TAG,
   PETS_PER_PAGE,
   TERMS_PER_REQUEST,
+  petCacheTag,
 } from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
 import type { Pet, Term } from './types';
@@ -80,9 +81,8 @@ type PetsResponse = {
  */
 export const getPets = async (query: PetQuery = {}) => {
   'use cache';
-  // Public list: cache it, but let new reports show up within minutes.
-  cacheLife('minutes');
-  cacheTag(PETS_CACHE_TAG);
+  cacheLife('petList');
+  cacheTag(PET_LISTS_CACHE_TAG);
 
   const { page = 1, ...filters } = query;
 
@@ -126,8 +126,8 @@ type CountKey = 'missing' | 'found' | 'all';
  */
 export const getPetCounts = async () => {
   'use cache';
-  cacheLife('minutes');
-  cacheTag(PETS_CACHE_TAG);
+  cacheLife('petList');
+  cacheTag(PET_LISTS_CACHE_TAG);
 
   const data =
     await wpGraphQL<Record<CountKey, { pageInfo: { total: number | null } }>>(
@@ -173,10 +173,13 @@ const PET_QUERY = `
  */
 export const getPetBySlug = async (slug: string) => {
   'use cache';
-  cacheLife('minutes');
-  cacheTag(PETS_CACHE_TAG);
+  cacheLife('pet');
 
   const data = await wpGraphQL<{ pet: Pet | null }>(PET_QUERY, { slug });
+
+  // Tagged with its ID once known. A slug with no pet is tagged with the
+  // lists, so it's cleared when a pet is added.
+  cacheTag(data.pet ? petCacheTag(data.pet.databaseId) : PET_LISTS_CACHE_TAG);
 
   return data.pet;
 };
@@ -197,8 +200,9 @@ const PET_SLUG_QUERY = `
  */
 export const getPetSlug = async (id: number) => {
   'use cache';
-  cacheLife('hours');
-  cacheTag(PETS_CACHE_TAG);
+  cacheLife('pet');
+  // A deleted pet is cleared by its ID; a not-yet-existing one by the lists.
+  cacheTag(petCacheTag(id), PET_LISTS_CACHE_TAG);
 
   const data = await wpGraphQL<{ pet: { slug: string } | null }>(
     PET_SLUG_QUERY,
@@ -297,9 +301,8 @@ async function getAllTerms(field: TermField): Promise<Term[]> {
 
 export const getPetTerms = async () => {
   'use cache';
-  // Terms are added in WP admin and rarely change; WordPress clears this
-  // cache when they do (see app/api/revalidate).
-  cacheLife('hours');
+  // WordPress clears this when species or breeds change (see app/api/revalidate).
+  cacheLife('petTerms');
   cacheTag(PET_TERMS_CACHE_TAG);
 
   const [species, breeds] = await Promise.all([
