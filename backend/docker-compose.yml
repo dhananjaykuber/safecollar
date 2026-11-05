@@ -22,6 +22,7 @@ services:
         define( 'GRAPHQL_JWT_AUTH_SECRET_KEY', '${JWT_SECRET}' );
         define( 'SAFECOLLAR_LOGIN_SLUG', '${LOGIN_SLUG}' );
         define( 'SAFECOLLAR_API_KEY', '${API_KEY}' );
+        define( 'SAFECOLLAR_REVALIDATE_SECRET', '${REVALIDATE_SECRET}' );
         define( 'DISALLOW_FILE_EDIT', true );
     networks:
       - default

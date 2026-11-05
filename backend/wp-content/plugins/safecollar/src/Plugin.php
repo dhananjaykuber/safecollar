@@ -35,6 +35,7 @@ class Plugin {
 		Users\JwtSessions::instance();
 		Users\LoginDoor::instance();
 		Security\ApiKey::instance();
+		Integrations\Revalidate::instance();
 
 		GraphQL\PetMutations::instance();
 		GraphQL\PetFields::instance();
