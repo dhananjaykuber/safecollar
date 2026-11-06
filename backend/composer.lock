@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "93d99c1341b971092020e10e4afa9962",
+    "content-hash": "baf9406574a4bae69cf53e287475c3a0",
     "packages": [
         {
             "name": "composer/installers",
@@ -202,15 +202,15 @@
         },
         {
             "name": "wpackagist-plugin/wpgraphql-acf",
-            "version": "3.1.0",
+            "version": "3.2.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wpgraphql-acf/",
-                "reference": "tags/3.1.0"
+                "reference": "tags/3.2.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wpgraphql-acf.3.1.0.zip"
+                "url": "https://downloads.wordpress.org/plugin/wpgraphql-acf.3.2.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
