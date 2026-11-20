@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "879df1ab481399fe1fcf5d3953bbe6c0",
+    "content-hash": "a5842f40cdb12003db9aafe38b999a56",
     "packages": [
         {
             "name": "composer/installers",
@@ -184,15 +184,15 @@
         },
         {
             "name": "wpackagist-plugin/wp-graphql",
-            "version": "2.28.0",
+            "version": "2.29.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wp-graphql/",
-                "reference": "tags/2.28.0"
+                "reference": "tags/2.29.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wp-graphql.2.28.0.zip"
+                "url": "https://downloads.wordpress.org/plugin/wp-graphql.2.29.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
