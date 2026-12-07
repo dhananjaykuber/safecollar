@@ -35,6 +35,7 @@ class Plugin {
 		Users\JwtSessions::instance();
 		Users\LoginDoor::instance();
 		Users\StaffLogin::instance();
+		Users\EmailVerification::instance();
 		Security\ApiKey::instance();
 		Security\ClosedFrontend::instance();
 		Integrations\Revalidate::instance();
