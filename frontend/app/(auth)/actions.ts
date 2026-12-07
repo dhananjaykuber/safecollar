@@ -5,6 +5,17 @@ import { z } from 'zod';
 import { clearAuthCookies, setAuthCookies } from '@/lib/session';
 import { wpGraphQL } from '@/lib/graphql';
 import {
+  HOUR,
+  MINUTE,
+  TOO_MANY_ATTEMPTS,
+  clientIp,
+  consume,
+  isLimited,
+  record,
+  reset,
+  type Limit,
+} from '@/lib/rate-limit';
+import {
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -51,6 +62,16 @@ type LoginUserResponse = {
   };
 };
 
+/**
+ * Failed logins: 5 per email from one IP, and 30 per IP across all emails, in
+ * 15 minutes. Counting the email with the IP means nobody can lock a real
+ * owner out by failing on purpose.
+ */
+const loginLimits = (ip: string, email: string): Limit[] => [
+  { key: `login:${ip}:${email.toLowerCase()}`, max: 5, windowMs: 15 * MINUTE },
+  { key: `login:${ip}`, max: 30, windowMs: 15 * MINUTE },
+];
+
 export type RegisterState = {
   errors?: { email?: string[]; password?: string[] };
   message?: string;
@@ -80,6 +101,11 @@ export async function registerUser(
   }
 
   const { email, password } = parsed.data;
+
+  // Sign-ups per IP, so nobody can create accounts in bulk.
+  if (!consume({ key: `register:${await clientIp()}`, max: 5, windowMs: HOUR })) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
 
   try {
     const data = await wpGraphQL<RegisterUserResponse>(REGISTER_USER, {
@@ -126,6 +152,11 @@ export async function loginUser(
   }
 
   const { email, password } = parsed.data;
+  const limits = loginLimits(await clientIp(), email);
+
+  if (isLimited(...limits)) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
 
   try {
     // WordPress accepts the email as the username.
@@ -141,8 +172,13 @@ export async function loginUser(
 
     await setAuthCookies(authToken, refreshToken);
   } catch {
+    // Only failures count, so a user who logs in often is never limited.
+    record(...limits);
     return { message: 'Invalid email or password.' };
   }
+
+  // Logged in: forget this email's earlier failures.
+  reset(limits[0].key);
 
   redirect('/');
 }
@@ -197,6 +233,11 @@ export async function requestPasswordReset(
     return { errors: z.flattenError(parsed.error).fieldErrors };
   }
 
+  // Reset emails per IP, so the form can't be used to flood inboxes.
+  if (!consume({ key: `forgot:${await clientIp()}`, max: 5, windowMs: HOUR })) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
+
   try {
     // WordPress accepts the email as the username.
     await wpGraphQL(SEND_PASSWORD_RESET_EMAIL, {
@@ -234,6 +275,11 @@ export async function resetPassword(
 
   if (!parsed.success) {
     return { errors: z.flattenError(parsed.error).fieldErrors };
+  }
+
+  // Reset attempts per IP. Keys are long and random, so this is just a backstop.
+  if (!consume({ key: `reset:${await clientIp()}`, max: 10, windowMs: HOUR })) {
+    return { message: TOO_MANY_ATTEMPTS };
   }
 
   try {

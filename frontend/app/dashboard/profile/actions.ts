@@ -4,6 +4,13 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { wpGraphQL } from '@/lib/graphql';
+import {
+  MINUTE,
+  TOO_MANY_ATTEMPTS,
+  isLimited,
+  record,
+  type Limit,
+} from '@/lib/rate-limit';
 import { getAuthToken, getCurrentUser, setAuthCookies } from '@/lib/session';
 import {
   changePasswordSchema,
@@ -121,12 +128,24 @@ export async function changePassword(
 
   const { currentPassword, newPassword } = parsed.data;
 
+  // Someone using a stolen session could otherwise guess the current password.
+  const limit: Limit = {
+    key: `change-password:${user.databaseId}`,
+    max: 5,
+    windowMs: 15 * MINUTE,
+  };
+
+  if (isLimited(limit)) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
+
   // WordPress doesn't ask for the current password, so check it by logging in.
   try {
     await wpGraphQL<LoginResponse>(LOGIN, {
       input: { username: user.email, password: currentPassword },
     });
   } catch {
+    record(limit);
     return { errors: { currentPassword: ['Current password is incorrect'] } };
   }
 
