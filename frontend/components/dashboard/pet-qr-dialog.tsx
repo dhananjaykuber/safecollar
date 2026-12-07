@@ -14,13 +14,18 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { SITE_URL } from '@/lib/constants';
-import type { Pet } from '@/lib/types';
+import type { OwnPet } from '@/lib/types';
 
 /**
  * Button that opens the pet's QR code, ready to download for a collar tag.
- * The QR links to /p/{id}, which redirects to the pet page (see app/p/[id]).
+ * The QR links to /t/{token}, the pet's secret scan page (see app/(site)/t).
  */
-export function PetQrDialog({ pet }: { pet: Pet }) {
+export function PetQrDialog({ pet }: { pet: OwnPet }) {
+  // Pets get a token when saved; one added before tokens existed has none yet.
+  if (!pet.qrToken) {
+    return null;
+  }
+
   return (
     <Dialog>
       <DialogTrigger render={<Button variant='outline' size='sm' />}>
@@ -36,17 +41,17 @@ export function PetQrDialog({ pet }: { pet: Pet }) {
           </DialogDescription>
         </DialogHeader>
         {/* Rendered only while open, in the browser, so window is available. */}
-        <PetQrCode petId={pet.databaseId} petName={pet.title} />
+        <PetQrCode token={pet.qrToken} petName={pet.title} />
       </DialogContent>
     </Dialog>
   );
 }
 
-function PetQrCode({ petId, petName }: { petId: number; petName: string }) {
+function PetQrCode({ token, petName }: { token: string; petName: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // The public site address from the env; falls back to the current address
   // if it isn't set.
-  const url = `${SITE_URL ?? window.location.origin}/p/${petId}`;
+  const url = `${SITE_URL ?? window.location.origin}/t/${token}`;
 
   const download = () => {
     const canvas = canvasRef.current;

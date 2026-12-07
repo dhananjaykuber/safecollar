@@ -7,7 +7,7 @@ import {
   petCacheTag,
 } from '@/lib/constants';
 import { wpGraphQL } from '@/lib/graphql';
-import type { Pet, Term } from './types';
+import type { OwnPet, Pet, Term } from './types';
 
 // Fields shared by the list and single pet queries.
 const PET_FIELDS = `
@@ -43,6 +43,7 @@ const PET_FIELDS = `
       reward
       emergencyContact
       secondaryContact
+      showContactsOnScan
     }
   }
 `;
@@ -71,8 +72,8 @@ export type PetQuery = {
   page?: number;
 };
 
-type PetsResponse = {
-  pets: { pageInfo: { total: number | null }; nodes: Pet[] };
+type PetsResponse<T = Pet> = {
+  pets: { pageInfo: { total: number | null }; nodes: T[] };
 };
 
 /**
@@ -141,6 +142,22 @@ export const getPetCounts = async () => {
   };
 };
 
+// Like PETS_QUERY, plus the QR token, which only the owner can read.
+const OWN_PETS_QUERY = `
+  ${PET_FIELDS}
+  query OwnPets($first: Int!, $where: RootQueryToPetConnectionWhereArgs) {
+    pets(first: $first, where: $where) {
+      pageInfo {
+        total
+      }
+      nodes {
+        ...PetFields
+        qrToken
+      }
+    }
+  }
+`;
+
 /**
  * One page of the user's own pets, all statuses, plus their total count.
  * Not cached: the dashboard is private and should show new pets straight away.
@@ -150,8 +167,8 @@ export const getPetCounts = async () => {
  * @param page Page number, starting at 1.
  */
 export const getOwnPets = async (token: string, userId: number, page = 1) => {
-  const data = await wpGraphQL<PetsResponse>(
-    PETS_QUERY,
+  const data = await wpGraphQL<PetsResponse<OwnPet>>(
+    OWN_PETS_QUERY,
     { first: PETS_PER_PAGE, where: { author: userId, page } },
     { token },
   );
@@ -184,32 +201,35 @@ export const getPetBySlug = async (slug: string) => {
   return data.pet;
 };
 
-const PET_SLUG_QUERY = `
-  query PetSlug($id: ID!) {
-    pet(id: $id, idType: DATABASE_ID) {
-      slug
+const PET_BY_QR_TOKEN_QUERY = `
+  ${PET_FIELDS}
+  query PetByQrToken($token: String!) {
+    petByQrToken(token: $token) {
+      ...PetFields
     }
   }
 `;
 
 /**
- * A pet's current slug from its database ID, or null if it doesn't exist.
- * Used by the QR short link, which uses the ID because it never changes.
+ * The pet a QR code belongs to, or null when the token matches no pet.
+ * See PetQrToken.php in the plugin.
  *
- * @param id The pet's database ID.
+ * @param token The secret token from the QR code.
  */
-export const getPetSlug = async (id: number) => {
+export const getPetByQrToken = async (token: string) => {
   'use cache';
   cacheLife('pet');
-  // A deleted pet is cleared by its ID; a not-yet-existing one by the lists.
-  cacheTag(petCacheTag(id), PET_LISTS_CACHE_TAG);
 
-  const data = await wpGraphQL<{ pet: { slug: string } | null }>(
-    PET_SLUG_QUERY,
-    { id },
+  const data = await wpGraphQL<{ petByQrToken: Pet | null }>(
+    PET_BY_QR_TOKEN_QUERY,
+    { token },
   );
+  const pet = data.petByQrToken;
 
-  return data.pet?.slug ?? null;
+  // Same tags as getPetBySlug.
+  cacheTag(pet ? petCacheTag(pet.databaseId) : PET_LISTS_CACHE_TAG);
+
+  return pet;
 };
 
 const OWN_PET_QUERY = `

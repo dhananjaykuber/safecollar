@@ -9,18 +9,24 @@ import type { Pet } from '@/lib/types';
 
 type PetDetailsProps = {
   pet: Pet;
-  /** Opened from the pet's QR code: show the contacts even if not missing. */
-  fromQr?: boolean;
+  /**
+   * Opened from the pet's QR code (app/(site)/t/[token]): a safe pet's
+   * contacts show too, unless the owner turned that off.
+   */
+  scanned?: boolean;
 };
 
 /** Full pet profile: photo on the left, details on the right. */
-export function PetDetails({ pet, fromQr = false }: PetDetailsProps) {
+export function PetDetails({ pet, scanned = false }: PetDetailsProps) {
   const isMissing = pet.petStatus === 'missing';
   const isFound = pet.petStatus === 'found';
   const badge = statusBadge(pet.petStatus);
   // Contacts show for missing pets, found strays (the finder's contact), or
-  // for someone who scanned a safe pet's QR code.
-  const showContacts = isMissing || isFound || fromQr;
+  // for someone who scanned a safe pet's QR code, if the owner allows it.
+  const showContacts =
+    isMissing ||
+    isFound ||
+    (scanned && pet.petDetails.showContactsOnScan !== false);
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;
   const { distinctiveMarks, medicalNotes } = pet.petDetails;

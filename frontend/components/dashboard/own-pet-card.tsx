@@ -7,14 +7,14 @@ import { PetQrDialog } from '@/components/dashboard/pet-qr-dialog';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import type { Pet } from '@/lib/types';
+import type { OwnPet } from '@/lib/types';
 
 /**
  * A compact pet card on the dashboard: photo, name, species and breed, with
  * the owner's actions in the footer. Only the photo and name are links, so
  * the buttons can sit inside the card.
  */
-export function OwnPetCard({ pet }: { pet: Pet }) {
+export function OwnPetCard({ pet }: { pet: OwnPet }) {
   const image = pet.featuredImage?.node;
   const species = pet.allSpecies.nodes[0]?.name;
   const breed = pet.breeds.nodes[0]?.name;

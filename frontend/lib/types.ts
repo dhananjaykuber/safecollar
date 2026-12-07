@@ -31,5 +31,10 @@ export type Pet = {
     reward: string | null;
     emergencyContact: string | null;
     secondaryContact: string | null;
+    showContactsOnScan: boolean | null;
   };
+};
+
+export type OwnPet = Pet & {
+  qrToken: string | null;
 };
