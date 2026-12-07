@@ -40,5 +40,6 @@ class Plugin {
 		GraphQL\PetMutations::instance();
 		GraphQL\PetFields::instance();
 		GraphQL\PetQueries::instance();
+		GraphQL\PetQrToken::instance();
 	}
 }
