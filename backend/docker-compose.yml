@@ -11,6 +11,7 @@ services:
       - ./wp-content:/var/www/html/wp-content
       - ./docker/php.ini:/usr/local/etc/php/conf.d/safecollar.ini:ro
       - ./docker/apache-auth.conf:/etc/apache2/conf-enabled/safecollar-auth.conf:ro
+      - ./docker/apache-xmlrpc.conf:/etc/apache2/conf-enabled/safecollar-xmlrpc.conf:ro
     environment:
       WORDPRESS_DB_HOST: db
       WORDPRESS_DB_NAME: wordpress
