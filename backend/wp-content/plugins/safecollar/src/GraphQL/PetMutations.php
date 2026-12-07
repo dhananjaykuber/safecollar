@@ -33,6 +33,13 @@ class PetMutations {
 	);
 
 	/**
+	 * GraphQL input name => ACF true/false field name.
+	 */
+	const BOOLEAN_FIELDS = array(
+		'showContactsOnScan' => 'show_contacts_on_scan',
+	);
+
+	/**
 	 * Hook into WPGraphQL.
 	 */
 	protected function __construct() {
@@ -49,7 +56,10 @@ class PetMutations {
 			'PetDetailsInput',
 			array(
 				'description' => __( 'Pet safety and emergency details. missingSince accepts any date format, e.g. ISO 8601.', 'safecollar' ),
-				'fields'      => array_fill_keys( array_keys( self::FIELDS ), array( 'type' => 'String' ) ),
+				'fields'      => array_merge(
+					array_fill_keys( array_keys( self::FIELDS ), array( 'type' => 'String' ) ),
+					array_fill_keys( array_keys( self::BOOLEAN_FIELDS ), array( 'type' => 'Boolean' ) )
+				),
 			)
 		);
 
@@ -81,6 +91,8 @@ class PetMutations {
 		foreach ( $input['petDetails'] as $name => $value ) {
 			if ( isset( self::FIELDS[ $name ] ) ) {
 				update_field( self::FIELDS[ $name ], $this->sanitize( $name, (string) $value ), $post_id );
+			} elseif ( isset( self::BOOLEAN_FIELDS[ $name ] ) && null !== $value ) {
+				update_field( self::BOOLEAN_FIELDS[ $name ], $value ? 1 : 0, $post_id );
 			}
 		}
 	}

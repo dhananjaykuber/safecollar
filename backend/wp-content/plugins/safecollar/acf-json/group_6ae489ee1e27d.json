@@ -175,6 +175,31 @@
             "graphql_description": "",
             "graphql_field_name": "secondaryContact",
             "graphql_non_null": 0
+        },
+        {
+            "key": "field_6b3c1f2a9e7d1",
+            "label": "Show Contacts When Tag Is Scanned",
+            "name": "show_contacts_on_scan",
+            "aria-label": "",
+            "type": "true_false",
+            "instructions": "When off, people who scan the pet's QR code only see the contacts while the pet is missing.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "message": "",
+            "default_value": 1,
+            "allow_in_bindings": 0,
+            "ui": 1,
+            "ui_on_text": "",
+            "ui_off_text": "",
+            "show_in_graphql": 1,
+            "graphql_description": "",
+            "graphql_field_name": "showContactsOnScan",
+            "graphql_non_null": 0
         }
     ],
     "location": [
@@ -202,5 +227,5 @@
     "graphql_field_name": "petDetails",
     "map_graphql_types_from_location_rules": 0,
     "graphql_types": "",
-    "modified": 1793363200
+    "modified": 1796639484
 }
