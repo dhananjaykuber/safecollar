@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5440173d555d7b551472e46669f0e139",
+    "content-hash": "68cc00d446c57c5d697666aebe111d4b",
     "packages": [
         {
             "name": "composer/installers",
@@ -201,6 +201,24 @@
             "homepage": "https://wordpress.org/plugins/wp-graphql/"
         },
         {
+            "name": "wpackagist-plugin/wp-mail-smtp",
+            "version": "4.10.5",
+            "source": {
+                "type": "svn",
+                "url": "https://plugins.svn.wordpress.org/wp-mail-smtp/",
+                "reference": "tags/4.10.5"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://downloads.wordpress.org/plugin/wp-mail-smtp.4.10.5.zip"
+            },
+            "require": {
+                "composer/installers": "^1.0 || ^2.0"
+            },
+            "type": "wordpress-plugin",
+            "homepage": "https://wordpress.org/plugins/wp-mail-smtp/"
+        },
+        {
             "name": "wpackagist-plugin/wpgraphql-acf",
             "version": "3.3.0",
             "source": {
@@ -227,5 +245,5 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }
