@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginUser, type LoginState } from '@/app/(auth)/actions';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 import { FormField } from '@/components/form/form-field';
+import { ResendVerificationButton } from '@/components/auth/resend-verification-button';
 import { Button } from '@/components/ui/button';
 
 const initialState: LoginState = {};
@@ -14,7 +15,7 @@ const initialState: LoginState = {};
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginUser, initialState);
 
-  const { control, handleSubmit } = useForm<LoginInput>({
+  const { control, handleSubmit, getValues } = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -56,6 +57,11 @@ export function LoginForm() {
       <Button type='submit' disabled={pending}>
         {pending ? 'Logging in…' : 'Log in'}
       </Button>
+
+      {/* Reads the email when clicked, in case it was edited since. */}
+      {state.unverified && (
+        <ResendVerificationButton email={() => getValues('email')} />
+      )}
     </form>
   );
 }

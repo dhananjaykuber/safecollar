@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { clearAuthCookies, setAuthCookies } from '@/lib/session';
-import { wpGraphQL } from '@/lib/graphql';
+import { GraphQLError, wpGraphQL } from '@/lib/graphql';
 import {
   HOUR,
   MINUTE,
@@ -36,6 +36,9 @@ const REGISTER_USER = `
     }
   }
 `;
+
+/** WordPress's error for a correct login to an unconfirmed account (EmailVerification.php). */
+const UNVERIFIED_ERROR = 'email-not-verified';
 
 const LOGIN_USER = `
   mutation LoginUser($input: LoginInput!) {
@@ -73,6 +76,8 @@ export type RegisterState = {
 export type LoginState = {
   errors?: { email?: string[]; password?: string[] };
   message?: string;
+  /** Right password, but the email isn't confirmed yet. */
+  unverified?: boolean;
 };
 
 /**
@@ -158,7 +163,14 @@ export async function loginUser(
     }
 
     await setAuthCookies(authToken, refreshToken);
-  } catch {
+  } catch (error) {
+    if (error instanceof GraphQLError && error.message === UNVERIFIED_ERROR) {
+      return {
+        unverified: true,
+        message: 'Please confirm your email first. Check your inbox for the link.',
+      };
+    }
+
     // Only failures count, so a user who logs in often is never limited.
     record(...limits);
     return { message: 'Invalid email or password.' };
