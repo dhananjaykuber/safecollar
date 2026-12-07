@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registerUser, type RegisterState } from '@/app/(auth)/actions';
 import { registerSchema, type RegisterInput } from '@/lib/validations/auth';
 import { FormField } from '@/components/form/form-field';
+import { ResendVerificationButton } from '@/components/auth/resend-verification-button';
 import { Button } from '@/components/ui/button';
 
 const initialState: RegisterState = {};
@@ -16,7 +17,7 @@ export function RegisterForm() {
     initialState,
   );
 
-  const { control, handleSubmit } = useForm<RegisterInput>({
+  const { control, handleSubmit, getValues } = useForm<RegisterInput>({
     resolver: zodResolver(registerSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -25,6 +26,21 @@ export function RegisterForm() {
   const onSubmit = (values: RegisterInput) => {
     startTransition(() => formAction(values));
   };
+
+  if (state.registered) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">
+          Almost done! We&apos;ve sent a link to{" "}
+          <span className="font-medium text-foreground">
+            {getValues('email')}
+          </span>
+          . Open it within 24 hours to confirm your email, then log in.
+        </p>
+        <ResendVerificationButton email={getValues('email')} />
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">

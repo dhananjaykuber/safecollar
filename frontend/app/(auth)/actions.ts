@@ -26,25 +26,16 @@ import {
   type ResetPasswordInput,
 } from '@/lib/validations/auth';
 
+// No tokens: the account can't be used until its email is confirmed.
 const REGISTER_USER = `
   mutation RegisterUser($input: RegisterUserInput!) {
     registerUser(input: $input) {
       user {
-        jwtAuthToken
-        jwtRefreshToken
+        databaseId
       }
     }
   }
 `;
-
-type RegisterUserResponse = {
-  registerUser: {
-    user: {
-      jwtAuthToken: string | null;
-      jwtRefreshToken: string | null;
-    };
-  };
-};
 
 const LOGIN_USER = `
   mutation LoginUser($input: LoginInput!) {
@@ -75,12 +66,17 @@ const loginLimits = (ip: string, email: string): Limit[] => [
 export type RegisterState = {
   errors?: { email?: string[]; password?: string[] };
   message?: string;
+  /** Account created; the user has to confirm their email next. */
+  registered?: boolean;
 };
 
-export type LoginState = RegisterState;
+export type LoginState = {
+  errors?: { email?: string[]; password?: string[] };
+  message?: string;
+};
 
 /**
- * Registers a new user, stores their auth tokens in cookies and redirects home.
+ * Registers a new user, who then gets an email to confirm their address.
  * Returns field errors or a message when registration fails.
  *
  * @param _prevState The previous state of the registration form.
@@ -108,17 +104,9 @@ export async function registerUser(
   }
 
   try {
-    const data = await wpGraphQL<RegisterUserResponse>(REGISTER_USER, {
+    await wpGraphQL(REGISTER_USER, {
       input: { username: email, email, password },
     });
-
-    const { jwtAuthToken, jwtRefreshToken } = data.registerUser.user;
-
-    if (!jwtAuthToken || !jwtRefreshToken) {
-      return { message: 'Account created, but login failed. Please log in.' };
-    }
-
-    await setAuthCookies(jwtAuthToken, jwtRefreshToken);
   } catch {
     return {
       message:
@@ -126,8 +114,7 @@ export async function registerUser(
     };
   }
 
-  // Outside try/catch: redirect() works by throwing.
-  redirect('/');
+  return { registered: true };
 }
 
 /**
@@ -291,4 +278,94 @@ export async function resetPassword(
   }
 
   return { done: true };
+}
+
+const VERIFY_EMAIL = `
+  mutation VerifyEmail($input: VerifyEmailInput!) {
+    verifyEmail(input: $input) {
+      success
+    }
+  }
+`;
+
+const RESEND_VERIFICATION_EMAIL = `
+  mutation ResendVerificationEmail($input: ResendVerificationEmailInput!) {
+    resendVerificationEmail(input: $input) {
+      success
+    }
+  }
+`;
+
+export type VerifyEmailState = {
+  message?: string;
+  done?: boolean;
+};
+
+/**
+ * Confirms a new account's email with the user ID and token from the link.
+ *
+ * @param userId The user ID from the link.
+ * @param token The token from the link.
+ * @returns done when confirmed, or a message.
+ */
+export async function verifyEmail(
+  userId: number,
+  token: string,
+): Promise<VerifyEmailState> {
+  // Tokens are long and random, so this is just a backstop against guessing.
+  if (!consume({ key: `verify:${await clientIp()}`, max: 10, windowMs: HOUR })) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
+
+  try {
+    const data = await wpGraphQL<{ verifyEmail: { success: boolean | null } }>(
+      VERIFY_EMAIL,
+      { input: { userId, token } },
+    );
+
+    if (data.verifyEmail.success) {
+      return { done: true };
+    }
+  } catch {
+    return { message: 'Could not confirm your email. Please try again.' };
+  }
+
+  return { message: 'This link is invalid or has expired.' };
+}
+
+export type ResendVerificationState = {
+  message?: string;
+  sent?: boolean;
+};
+
+/**
+ * Emails a new confirmation link. Reports success whether or not the account
+ * exists, so it can't be used to find out who is registered.
+ *
+ * @param email The account's email.
+ * @returns sent, or a message.
+ */
+export async function resendVerification(
+  email: string,
+): Promise<ResendVerificationState> {
+  const parsed = forgotPasswordSchema.safeParse({ email });
+
+  if (!parsed.success) {
+    return { message: 'Enter a valid email address.' };
+  }
+
+  // Emails per IP, so this can't be used to flood an inbox.
+  if (!consume({ key: `resend:${await clientIp()}`, max: 3, windowMs: HOUR })) {
+    return { message: TOO_MANY_ATTEMPTS };
+  }
+
+  try {
+    await wpGraphQL(RESEND_VERIFICATION_EMAIL, {
+      input: { email: parsed.data.email },
+    });
+  } catch {
+    return { message: 'Could not send the email. Please try again.' };
+  }
+
+  return { sent: true };
 }
