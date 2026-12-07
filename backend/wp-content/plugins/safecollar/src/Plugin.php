@@ -36,6 +36,7 @@ class Plugin {
 		Users\LoginDoor::instance();
 		Users\StaffLogin::instance();
 		Security\ApiKey::instance();
+		Security\ClosedFrontend::instance();
 		Integrations\Revalidate::instance();
 
 		GraphQL\PetMutations::instance();
