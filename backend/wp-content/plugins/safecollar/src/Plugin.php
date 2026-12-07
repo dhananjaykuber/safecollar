@@ -34,6 +34,7 @@ class Plugin {
 		Users\PasswordReset::instance();
 		Users\JwtSessions::instance();
 		Users\LoginDoor::instance();
+		Users\StaffLogin::instance();
 		Security\ApiKey::instance();
 		Integrations\Revalidate::instance();
 
