@@ -1,7 +1,7 @@
 'use client';
 
 import { startTransition, useActionState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   createPet,
@@ -14,6 +14,8 @@ import { FormField } from '@/components/form/form-field';
 import { ImageInput } from '@/components/form/image-input';
 import { TermSelect } from '@/components/form/term-select';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
 const initialState: PetState = {};
@@ -48,6 +50,8 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
       medicalNotes: pet?.petDetails.medicalNotes ?? '',
       emergencyContact: pet?.petDetails.emergencyContact ?? '',
       secondaryContact: pet?.petDetails.secondaryContact ?? '',
+      // On unless the owner turned it off (null: never saved, so on).
+      showContactsOnScan: pet?.petDetails.showContactsOnScan !== false,
     },
   });
 
@@ -160,6 +164,30 @@ export function PetForm({ species, breeds, pet }: PetFormProps) {
           serverError={state.errors?.secondaryContact?.[0]}
         />
       </div>
+
+      <Controller
+        control={control}
+        name='showContactsOnScan'
+        render={({ field }) => (
+          <Label className='cursor-pointer items-start gap-3 font-normal'>
+            <Switch
+              checked={field.value}
+              onCheckedChange={field.onChange}
+              onBlur={field.onBlur}
+            />
+            <span className='flex flex-col gap-1'>
+              <span className='font-medium'>
+                Show my contacts when the tag is scanned
+              </span>
+              <span className='text-sm text-muted-foreground'>
+                Anyone who scans the QR code on the collar can call you. When
+                off, they only see your contacts while the pet is reported
+                missing.
+              </span>
+            </span>
+          </Label>
+        )}
+      />
 
       {state.message && (
         <p className='text-sm text-destructive'>{state.message}</p>

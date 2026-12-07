@@ -142,6 +142,7 @@ export async function updatePet(
     medicalNotes,
     emergencyContact,
     secondaryContact,
+    showContactsOnScan,
   } = parsed.data;
   // Only the ACF fields; keepPhoto is a form flag, not pet data.
   const petDetails = {
@@ -149,6 +150,7 @@ export async function updatePet(
     medicalNotes,
     emergencyContact,
     secondaryContact,
+    showContactsOnScan,
   };
 
   let featuredImageId: number | undefined;

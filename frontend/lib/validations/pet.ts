@@ -26,6 +26,8 @@ export const petSchema = z.object({
   medicalNotes: z.string().trim(),
   emergencyContact: z.string().trim().min(1, 'Emergency contact is required'),
   secondaryContact: z.string().trim(),
+  /** Show the contacts to people who scan the QR code while the pet is safe. */
+  showContactsOnScan: z.boolean(),
 });
 
 export type PetInput = z.infer<typeof petSchema>;
