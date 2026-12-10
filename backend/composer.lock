@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ccd8904d51679704a44cf4a0dddea66",
+    "content-hash": "366a23c10cc7d6a8731de35557885248",
     "packages": [
         {
             "name": "composer/installers",
@@ -202,15 +202,15 @@
         },
         {
             "name": "wpackagist-plugin/wp-mail-smtp",
-            "version": "4.10.5",
+            "version": "4.11.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/wp-mail-smtp/",
-                "reference": "tags/4.10.5"
+                "reference": "tags/4.11.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/wp-mail-smtp.4.10.5.zip"
+                "url": "https://downloads.wordpress.org/plugin/wp-mail-smtp.4.11.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
