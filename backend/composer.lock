@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "68cc00d446c57c5d697666aebe111d4b",
+    "content-hash": "8ccd8904d51679704a44cf4a0dddea66",
     "packages": [
         {
             "name": "composer/installers",
@@ -166,15 +166,15 @@
         },
         {
             "name": "wpackagist-plugin/advanced-custom-fields",
-            "version": "6.8.12",
+            "version": "6.8.13",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/advanced-custom-fields/",
-                "reference": "tags/6.8.12"
+                "reference": "tags/6.8.13"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.12.zip"
+                "url": "https://downloads.wordpress.org/plugin/advanced-custom-fields.6.8.13.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
@@ -245,5 +245,5 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }
